@@ -1,7 +1,7 @@
 {
   "games": [
     {"id":"1v1.lol","name":"1v1.lol","file":"1v1.lol","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/1v1.lol.jpeg","ranking":1,"categories":["Shooter"]},
-    {"id":"2-3-4-Player-Games","name":"2-3-4 Player Games","file":"2-3-4-Player-Games","image":"","ranking":2,"categories":["Multiplayer"]},
+    {"id":"2-3-4-Player-Games","name":"2-3-4 Player Games","file":"2-3-4-Player-Games","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/2-3-4-player-games.png","ranking":2,"categories":["Multiplayer"]},
     {"id":"20-small-mazes","name":"20 Small Mazes","file":"20-Small-Mazes","image":"","ranking":3,"categories":["Puzzle"]},
     {"id":"2048","name":"2048","file":"2048","image":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYqUoJjypgV7R6KI85QZoUHkbppfSeq8iPqtx_j4x70Q&s=10","ranking":4,"categories":["Puzzle"]},
     {"id":"2048-cupcakes","name":"2048 Cupcakes","file":"2048-Cupcakes","image":"","ranking":5,"categories":["Puzzle"]},
