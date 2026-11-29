@@ -1,149 +1,212 @@
 <!DOCTYPE html>
 
 
-
 <!-- Ultimate Game Stash file--> 
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 
+
 <html lang="en-us">
+<base href="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/UNITY/sniper/">
 <head>
   <meta charset="utf-8">
-   <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/bad-parenting/">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Unity WebGL Player | Bad Parenting 1</title>
-  <link rel="shortcut icon" href="TemplateData/favicon.ico">
-  <link rel="stylesheet" href="TemplateData/style.css">
-
+  <title>game :D</title>
   <style>
     html, body {
-      margin: 0;
+      background: #000;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #000;
+      margin: 0;
     }
-    #unity-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #000;
-    }
-    #unity-canvas {
-      width: 100%;
-      height: 100%;
-      background: #000;
-    }
-    #unity-loading-bar {
+
+    #gameContainer {
+      background: transparent !important;
       position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 50%;
-      height: 20px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 10px;
-      overflow: hidden;
     }
-    #unity-progress-bar-full {
-      height: 100%;
-      width: 0%;
-      background: #09f;
-      transition: width 0.2s ease;
+
+    #gameContainer canvas {
+      position: absolute;
+    }
+
+    #gameContainer canvas[data-pixel-art="true"] {
+      image-rendering: optimizeSpeed;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -o-crisp-edges;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      -ms-interpolation-mode: nearest-neighbor;
+    }
+
+    #loading-text {
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 1em;
     }
   </style>
 </head>
-<body>
-  <div id="unity-container">
-    <canvas id="unity-canvas" tabindex="-1"></canvas>
 
-    <div id="unity-loading-bar">
-      <div id="unity-progress-bar-full"></div>
-    </div>
+<body>
+  <div id="gameContainer">
+    <canvas id="unity-canvas" data-pixel-art></canvas>
+    <div id="loading-text">LOADING...</div>
   </div>
 
+  <script src="Build/loader.js"></script>
   <script>
-    const canvas = document.querySelector("#unity-canvas");
-    const loadingBar = document.querySelector("#unity-loading-bar");
-    const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-    function unityShowBanner(msg, type) {
-      // no need for errors
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      const meta = document.createElement('meta');
+      meta.name = 'viewport';
+      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+      document.head.appendChild(meta);
     }
 
-    const buildUrl = "Build";
-    const loaderUrl = buildUrl + "/Build.loader.js";
+    const loadingText = document.querySelector("#loading-text");
+    let totalBytes = 0;
+    let loadedBytes = 0;
 
-    async function loadSplitData(baseUrl, parts) {
-      const chunks = [];
-      for (let i = 1; i <= parts; i++) {
-        const partUrl = `${baseUrl}.part${i}`;
-        const response = await fetch(partUrl);
-        if (!response.ok) throw new Error(`Failed to load ${partUrl}`);
-        const chunk = await response.arrayBuffer();
-        chunks.push(chunk);
-        progressBarFull.style.width = (i / parts) * 30 + "%";
+    function formatSize(bytes) {
+      if (bytes > 1024 * 1024 * 1024) return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+      if (bytes > 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      if (bytes > 1024) return (bytes / 1024).toFixed(2) + " KB";
+      return bytes + " B";
+    }
+
+    async function getSize(url) {
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        return parseInt(res.headers.get("Content-Length") || "0", 10);
+      } catch {
+        return 0;
       }
-      const mergedBlob = new Blob(chunks);
-      return URL.createObjectURL(mergedBlob);
     }
 
-    const config = {
-      dataUrl: buildUrl + "/Build.data",
-      frameworkUrl: buildUrl + "/Build.framework.js",
-      codeUrl: buildUrl + "/Build.wasm",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "twoootwo",
-      productName: "Bad Parenting 1",
-      productVersion: "1.0",
-      showBanner: unityShowBanner,
-    };
-
-    // Make the canvas dynamically fit the screen
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    async function fetchPart(url) {
+      const response = await fetch(url);
+      if (!response.body) {
+        const ab = await response.arrayBuffer();
+        loadedBytes += ab.byteLength;
+        loadingText.textContent = `LOADING... ${formatSize(loadedBytes)} / ${formatSize(totalBytes)}`;
+        return new Uint8Array(ab);
+      }
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.length;
+        loadedBytes += value.length;
+        chunks.push(value);
+        const percent = totalBytes > 0 ? ((loadedBytes / totalBytes) * 100).toFixed(1) : "?";
+        loadingText.textContent = `LOADING... ${formatSize(loadedBytes)} / ${formatSize(totalBytes)} (${percent}%)`;
+      }
+      const full = new Uint8Array(received);
+      let offset = 0;
+      for (let chunk of chunks) {
+        full.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return full;
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
 
-    loadingBar.style.display = "block";
+    async function mergeParts(parts, mimeType) {
+      const buffers = await Promise.all(parts.map(fetchPart));
+      const totalLen = buffers.reduce((s, b) => s + b.length, 0);
+      const concatenated = new Uint8Array(totalLen);
+      let off = 0;
+      for (let b of buffers) {
+        concatenated.set(b, off);
+        off += b.length;
+      }
+      return URL.createObjectURL(new Blob([concatenated], { type: mimeType || undefined }));
+    }
 
-    Promise.all([
-      loadSplitData("Build/Build.wasm", 2),
-      loadSplitData("Build/Build.data", 3)
-    ])
-    .then(([wasmUrl, dataUrl]) => {
-      config.codeUrl = wasmUrl;
-      config.dataUrl = dataUrl;
+    function getParts(file, count) {
+      const parts = [];
+      for (let i = 1; i <= count; i++) parts.push(file + ".part" + i);
+      return parts;
+    }
 
-      const script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 30 + (70 * progress) + "%";
-        }).then((unityInstance) => {
-          loadingBar.style.display = "none";
-          window.addEventListener("click", () => {
-            unityInstance.SetFullscreen(1);
+    (async () => {
+      try {
+        const dataParts = getParts("Build/New folder (2).data", 7);
+        const wasmParts = getParts("Build/New folder (2).wasm", 2);
+        const allParts = [...dataParts, ...wasmParts, "Build/framework.js"];
+        const sizes = await Promise.all(allParts.map(getSize));
+        totalBytes = sizes.reduce((a, b) => a + b, 0);
+
+        const [dataUrl, wasmUrl, frameworkUrl] = await Promise.all([
+          mergeParts(dataParts),
+          mergeParts(wasmParts),
+          mergeParts(["Build/framework.js"], 'application/javascript')
+        ]);
+
+        const canvas = document.querySelector("#unity-canvas");
+        let scaleToFit = true;
+
+        function onResize() {
+          const container = canvas.parentElement;
+          let w, h;
+          if (scaleToFit) {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            const r = 540 / 960;
+            if (w * r > window.innerHeight) w = Math.min(w, Math.ceil(h / r));
+            h = Math.floor(w * r);
+          } else {
+            w = 960;
+            h = 540;
+          }
+          container.style.width = canvas.style.width = w + "px";
+          container.style.height = canvas.style.height = h + "px";
+          container.style.top = Math.floor((window.innerHeight - h) / 2) + "px";
+          container.style.left = Math.floor((window.innerWidth - w) / 2) + "px";
+        }
+        window.addEventListener('resize', onResize);
+        onResize();
+
+        // Wait until Unity loader is available
+        await (async function waitForLoader() {
+          if (typeof createUnityInstance === 'function') return;
+          await new Promise(resolve => {
+            const check = setInterval(() => {
+              if (typeof createUnityInstance === 'function') {
+                clearInterval(check);
+                resolve();
+              }
+            }, 50);
           });
-          URL.revokeObjectURL(wasmUrl);
-          URL.revokeObjectURL(dataUrl);
+        })();
+
+        const config = {
+          dataUrl: dataUrl,
+          frameworkUrl: frameworkUrl,
+          codeUrl: wasmUrl,
+          streamingAssetsUrl: "https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/UNITY/sniper/StreamingAssets",
+          companyName: "",
+          productName: "",
+          productVersion: ""
+        };
+
+        createUnityInstance(canvas, config, (progress) => {
+          const percent = Math.round(progress * 100);
+          loadingText.textContent = `LOADING... ${percent}%`;
+        }).then((unityInstance) => {
+          loadingText.remove();
         }).catch((message) => {
-          alert(message);
+          loadingText.textContent = 'Failed to start Unity: ' + message;
+          console.error(message);
         });
-      };
-      document.body.appendChild(script);
-    })
-    .catch((error) => {
-      alert("Failed to load game data: " + error.message);
-    });
+      } catch (err) {
+        loadingText.textContent = 'ERROR: ' + (err.message || err);
+        console.error(err);
+      }
+    })();
   </script>
 </body>
 </html>
