@@ -434,7 +434,7 @@ fetch('games.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():Pro
 /* Loading screen and game player, accounts, play time per game and the leaderboard (Supabase). Run schema.sql first. */
 (function(){
 'use strict';
-var SUPA_URL='https://YOUR-PROJECT.supabase.co',SUPA_KEY='sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG',EMAIL_DOMAIN='snowballz.app';
+var SUPA_URL='https://halogmdtgbepodjnsncr.supabase.co/rest/v1/',SUPA_KEY='sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG',EMAIL_DOMAIN='snowballz.app';
 function gameUrl(folder){return 'Games/'+encodeURIComponent(folder)+'/index.html'}
 var $=function(s,r){return(r||document).querySelector(s)};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
