@@ -20,7 +20,6 @@
     {"id":"bank-robbery-1","name":"Bank Robbery 1","file":"Bank-Robbery-1","categories":["Shooter"],"ranking":18,"image":""},
     {"id":"bank-robbery-2","name":"Bank Robbery 2","file":"Bank-Robbery-2","categories":["Shooter"],"ranking":19,"image":""},
     {"id":"bank-robbery-3","name":"Bank Robbery 3","file":"Bank-Robbery-3","categories":["Shooter"],"ranking":20,"image":""},
-    {"id":"baseball-bros","name":"Baseball Bros","file":"Baseball-Bros","categories":["Sports"],"ranking":21,"image":""},
     {"id":"Basket-Bros","name":"Basket Bros","file":"Basket-Bros","categories":["Sports"],"ranking":22,"image":""},
     {"id":"basket-random","name":"Basket Random","file":"Basket-Random","categories":["Sports"],"ranking":23,"image":""},
     {"id":"basketball-stars","name":"Basketball Stars","file":"Basketball-Stars","categories":["Sports"],"ranking":24,"image":""},
