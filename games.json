@@ -6,7 +6,7 @@
     {"id":"2048","name":"2048","file":"2048","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/2048.png","ranking":4,"categories":["Puzzle"]},
     {"id":"2048-cupcakes","name":"2048 Cupcakes","file":"2048-Cupcakes","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/2048-Cupakes.png","ranking":5,"categories":["Puzzle"]},
     {"id":"99-nights-in-the-forest","name":"99 Nights in the Forest","file":"99-Nights-In-The-Forest","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs//99-Nights-In-The-Forest.png","ranking":6,"categories":["Adventure","Survival"]},
-    {"id":"a-dance-of-fire-and-ice","name":"A Dance of Fire and Ice","file":"A-Dance-Of-Fire-And-Ice","image":"","ranking":7,"categories":["Rhythm"]},
+    {"id":"a-dance-of-fire-and-ice","name":"A Dance of Fire and Ice","file":"A-Dance-Of-Fire-And-Ice","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/A-Dance-Of-Fire-And-Ice.png","ranking":7,"categories":["Rhythm"]},
     {"id":"a-dark-room","name":"A Dark Room","file":"A-Dark-Room","image":"","ranking":8,"categories":["Adventure"]},
     {"id":"a-game-about-feeding-a-black-hole","name":"A Game About Feeding a Black Hole","file":"A-Game-About-Feeding-A-Black-Hole","image":"","ranking":9,"categories":["Arcade"]},
     {"id":"adventure-capitalist","name":"Adventure Capitalist","file":"Adventure-Capitalist","image":"","ranking":10,"categories":["Idle"]},
