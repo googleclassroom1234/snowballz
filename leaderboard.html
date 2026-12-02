@@ -15,6 +15,8 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .page{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+.back{display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px}
+.back:hover{color:var(--text)}
 h1{margin:0 0 6px;font-size:32px;letter-spacing:-.02em}
 .lede{color:var(--muted);margin:0 0 22px;max-width:62ch}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
@@ -55,6 +57,7 @@ table.gv{width:100%;border-collapse:collapse}
 .gv .rank{width:52px;color:var(--muted);font-weight:700}
 .gv tbody tr:hover{background:rgba(255,255,255,.025)}
 .gv tr.mine{background:var(--mine)}
+.gv td.note{padding:24px;color:var(--muted)}
 .lb-who,.lb-top{display:inline-flex;align-items:center;gap:10px;min-width:0}
 .lb-top small{color:var(--muted);margin-left:2px}
 .lb-name{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -66,9 +69,10 @@ table.gv{width:100%;border-collapse:collapse}
 
 /* titles */
 .lb-find{margin:14px;width:calc(100% - 28px)}
-.lb-game{display:inline-flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:600}
-.lb-game:hover{color:var(--accent)}
-.lb-thumb{width:44px;height:44px;border-radius:10px;flex:none;background:var(--panel2) center/cover no-repeat}
+.lb-game{display:inline-flex;align-items:center;gap:12px;font-weight:600}
+.lb-thumb{position:relative;width:44px;height:44px;border-radius:10px;flex:none;overflow:hidden;
+  background:var(--panel2);display:grid;place-items:center;color:var(--muted);font-weight:800}
+.lb-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lb-open-row{cursor:pointer}
 .lb-detail td{background:var(--panel2);padding:12px 18px}
 .lb-detail-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -82,6 +86,7 @@ table.gv{width:100%;border-collapse:collapse}
 </head>
 <body>
 <main class="page" id="content">
+  <a class="back" href="index.html">← Back to Snowballz</a>
   <h1>Leaderboard</h1>
   <p class="lede">Who has played the most. Levels come from play time, so the top level and the
   most play time are the same list. Only signed-in accounts are ranked.</p>
@@ -123,8 +128,8 @@ table.gv{width:100%;border-collapse:collapse}
   </div>
 
   <p class="panel-note">One session counts for at most four hours, so a tab left open overnight does
-  not win, and time spent in two titles at once only counts once. Don't want to be listed? Turn off
-  "Show me on the leaderboard" in your profile.</p>
+  not win, and time spent in two titles at once only counts once. Weeks start on Monday. Don't want to
+  be listed? Turn off "Show me on the leaderboard" in your profile.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -135,27 +140,25 @@ table.gv{width:100%;border-collapse:collapse}
   /* =====================================================
      SUPABASE (same project as the main site)
      ===================================================== */
-  const SUPABASE_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG';
+  var SUPABASE_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG';
+  var sb = window.snowballzSupabase || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var REFRESH_MS = 60000;
+  var COLORS = ['#48b8e4','#e63946','#7f5539','#06c79a','#9d4edd','#ffd23f','#fb8500','#57cc99','#6c8ebf','#f15bb5'];
 
-  /* =====================================================
-     STATE
-     ===================================================== */
-  let me = null;          // current user profile + stats
-  let players = [];       // all-time leaderboard
-  let weekPlayers = [];   // this week (approximate for now)
-  let games = [];         // per-title stats
-  let people = {};        // id → player lookup
+  var data = null;     // result of sz_leaderboard_all()
+  var catalog = {};    // game id -> games.json entry
+  var loading = false;
 
   /* =====================================================
      HELPERS
      ===================================================== */
   function $(id) { return document.getElementById(id); }
 
+  // 10 XP a minute, 50 XP for the first level, +20% every five levels up to 50, then +200.
   function levelFor(sec) {
-    let xp = Math.floor(sec / 60) * 10, level = 1, need = 50;
+    var xp = Math.floor(sec / 60) * 10, level = 1, need = 50;
     while (xp >= need) {
       xp -= need;
       if (level % 5 === 0) need = level < 50 ? Math.round(need * 1.2) : need + 200;
@@ -166,250 +169,306 @@ table.gv{width:100%;border-collapse:collapse}
 
   function hours(sec) {
     sec = Math.round(sec || 0);
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
     return h ? h.toLocaleString() + 'h ' + m + 'm' : m + 'm';
   }
 
+  function colorFor(name) {
+    var h = 0, s = String(name || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return COLORS[h % COLORS.length];
+  }
+
   function td(cls, content) {
-    const c = document.createElement('td');
+    var c = document.createElement('td');
     if (cls) c.className = cls;
-    if (content instanceof Node) c.appendChild(content);
-    else c.textContent = content;
+    if (content instanceof Node) c.appendChild(content); else c.textContent = content;
     return c;
   }
 
-  function avatar(p) {
-    const av = document.createElement('span');
+  function avatar(name) {
+    var av = document.createElement('span');
     av.className = 'lb-av';
-    const color = (p && p.color) || '#6c8cff';
-    av.innerHTML = `<svg viewBox="0 0 64 64" width="100%" height="100%" style="display:block" aria-hidden="true">
-      <rect width="64" height="64" fill="${color}"/>
-      <circle cx="32" cy="36" r="18" fill="#fff" opacity=".92"/>
-      <circle cx="25.5" cy="34" r="2.6" fill="#2a2230"/>
-      <circle cx="38.5" cy="34" r="2.6" fill="#2a2230"/>
-      <path d="M27 42 Q32 46 37 42" fill="none" stroke="#2a2230" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>`;
+    av.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%" style="display:block" aria-hidden="true">' +
+      '<rect width="64" height="64" fill="' + colorFor(name) + '"/>' +
+      '<circle cx="32" cy="36" r="18" fill="#fff" opacity=".92"/>' +
+      '<circle cx="25.5" cy="34" r="2.6" fill="#2a2230"/><circle cx="38.5" cy="34" r="2.6" fill="#2a2230"/>' +
+      '<path d="M27 42 Q32 46 37 42" fill="none" stroke="#2a2230" stroke-width="1.8" stroke-linecap="round"/></svg>';
     return av;
   }
 
-  function who(id, small) {
-    const p = people[id] || { username: id || 'player' };
-    const box = document.createElement('span');
+  function who(name, small) {
+    var box = document.createElement('span');
     box.className = small ? 'lb-top' : 'lb-who';
-    const nm = document.createElement('span');
+    var nm = document.createElement('span');
     nm.className = 'lb-name';
-    nm.textContent = p.username || 'player';
-    box.append(avatar(p), nm);
+    nm.textContent = name || 'player';
+    box.append(avatar(name), nm);
     return box;
   }
 
   function rankCell(rank) {
     if (rank > 3) return td('rank', String(rank));
-    const dot = document.createElement('span');
+    var dot = document.createElement('span');
     dot.className = 'lb-place p' + rank;
     dot.textContent = rank;
     return td('rank', dot);
   }
 
-  function rankRow(rank, id) {
-    const tr = document.createElement('tr');
+  function isMe(id) { return !!(data && data.me && data.me.id === id); }
+
+  function rankRow(rank, id, name) {
+    var tr = document.createElement('tr');
     if (rank <= 3) tr.className = 'top' + rank;
-    if (me && id === me.id) tr.classList.add('mine');
+    if (isMe(id)) tr.classList.add('mine');
     tr.appendChild(rankCell(rank));
-    tr.appendChild(td('', who(id)));
+    tr.appendChild(td('', who(name)));
     return tr;
   }
 
-  function setMsg(text) {
-    $('lbMsg').textContent = text || '';
+  function noteRow(body, cols, text) {
+    var tr = document.createElement('tr');
+    var c = td('note', text);
+    c.colSpan = cols;
+    tr.appendChild(c);
+    body.appendChild(tr);
   }
 
-  /* =====================================================
-     DATA LOADING
-     ===================================================== */
-  async function loadAllTime() {
-    const { data, error } = await supabase.rpc('sz_leaderboard', {
-      p_game: null,
-      p_limit: 100
-    });
-
-    if (error) throw error;
-
-    players = (data || []).map((row, i) => ({
-      id: row.username,               // we only have username from the current RPC
-      username: row.username,
-      sec: row.secs || 0,
-      games: 0,                       // not returned by current RPC
-      rank: i + 1,
-      color: '#6c8cff'
-    }));
-
-    people = {};
-    players.forEach(p => { people[p.id] = p; });
-  }
-
-  async function loadMyStats() {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      me = null;
-      return;
-    }
-
-    const username = user.user_metadata?.username || user.email?.split('@')[0] || 'you';
-
-    // Get my total time from the existing function
-    const { data: myGames, error } = await supabase.rpc('sz_my_games');
-    if (error) {
-      console.warn('sz_my_games error', error);
-    }
-
-    let totalSec = 0;
-    let gameCount = 0;
-    if (Array.isArray(myGames)) {
-      myGames.forEach(g => {
-        totalSec += g.secs || 0;
-        gameCount++;
-      });
-    }
-
-    // Find my rank in the all-time list
-    let rank = players.findIndex(p => p.username === username) + 1;
-    if (rank === 0) rank = players.length + 1;
-
-    me = {
-      id: username,
-      username,
-      sec: totalSec,
-      games: gameCount,
-      rank,
-      color: '#6c8cff'
-    };
-
-    people[me.id] = me;
-  }
+  function setMsg(text) { $('lbMsg').textContent = text || ''; }
 
   /* =====================================================
      PAINTERS
      ===================================================== */
   function paintMe() {
-    const box = $('lbMe');
+    var box = $('lbMe');
     box.textContent = '';
 
-    if (!me) {
-      box.innerHTML = `
-        <div class="lb-me-main">
-          <div class="lb-me-name">Not signed in</div>
-          <div class="lb-me-sub">Sign in on the main site to appear on the leaderboard</div>
-        </div>`;
-      return;
-    }
-
-    const main = document.createElement('div');
+    var main = document.createElement('div');
     main.className = 'lb-me-main';
-
-    const name = document.createElement('div');
+    var name = document.createElement('div');
     name.className = 'lb-me-name';
-    name.textContent = me.username;
-
-    const sub = document.createElement('div');
+    var sub = document.createElement('div');
     sub.className = 'lb-me-sub';
-    sub.textContent = `Level ${levelFor(me.sec)} · ${hours(me.sec)} played · ${me.games} title${me.games === 1 ? '' : 's'}`;
-
     main.append(name, sub);
 
-    const rank = document.createElement('div');
-    rank.className = 'lb-me-rank';
-    rank.textContent = `#${me.rank}`;
-
-    box.append(avatar(me), main, rank);
+    if (data.signedIn === false) {
+      name.textContent = 'Not on the board yet';
+      sub.textContent = 'Sign in on the home page and your play time counts from then on.';
+      var a = document.createElement('a');
+      a.className = 'btn';
+      a.href = 'index.html';
+      a.textContent = 'Sign in';
+      box.append(main, a);
+    } else if (data.hidden) {
+      name.textContent = data.myName || 'You';
+      sub.textContent = 'You are hidden from the leaderboard. Turn it back on in your profile.';
+      box.append(main);
+    } else if (!data.me) {
+      name.textContent = data.myName || 'You';
+      sub.textContent = 'Play a title while signed in to get on the board.';
+      box.append(main);
+    } else {
+      name.textContent = data.me.username;
+      sub.textContent = 'Level ' + levelFor(data.me.sec) + ' · ' + hours(data.me.sec) + ' played · ' +
+        data.me.games + (data.me.games === 1 ? ' title' : ' titles');
+      var rank = document.createElement('div');
+      rank.className = 'lb-me-rank';
+      rank.textContent = '#' + data.me.rank + ' of ' + data.of;
+      box.append(avatar(data.me.username), main, rank);
+    }
   }
 
   function paintPlayers() {
-    const body = $('lbPlayerRows');
+    var body = $('lbPlayerRows');
     body.textContent = '';
+    if (!data.players.length) { noteRow(body, 5, 'Nobody is on the board yet. Sign in and play a title to be first.'); return; }
 
-    if (!players.length) {
-      body.innerHTML = `<tr><td colspan="5" style="padding:20px;color:var(--muted)">No play time recorded yet.</td></tr>`;
-      return;
-    }
-
-    players.forEach(p => {
-      const tr = rankRow(p.rank, p.id);
-      const lv = document.createElement('span');
+    data.players.forEach(function (p) {
+      var tr = rankRow(p.rank, p.id, p.username);
+      var lv = document.createElement('span');
       lv.className = 'lb-level';
       lv.textContent = levelFor(p.sec);
       tr.appendChild(td('num', lv));
       tr.appendChild(td('num', hours(p.sec)));
-      tr.appendChild(td('num lb-hide-sm', String(p.games || '—')));
+      tr.appendChild(td('num lb-hide-sm', String(p.games)));
       body.appendChild(tr);
     });
   }
 
   function paintWeek() {
-    // Current SQL does not support "this week" yet.
-    // We show a friendly message until a weekly RPC is added.
-    const body = $('lbWeekRows');
-    body.innerHTML = `
-      <tr>
-        <td colspan="3" style="padding:24px;color:var(--muted)">
-          Weekly leaderboard is not available yet.<br>
-          (We can add a <code>sz_leaderboard_week</code> function later.)
-        </td>
-      </tr>`;
+    var body = $('lbWeekRows');
+    body.textContent = '';
+    if (!data.week.length) { noteRow(body, 3, 'Nobody has played this week yet.'); return; }
+
+    var rank = 0, last = -1;
+    data.week.forEach(function (p, i) {
+      if (p.sec !== last) { rank = i + 1; last = p.sec; }
+      var tr = rankRow(rank, p.id, p.username);
+      tr.appendChild(td('num', hours(p.sec)));
+      body.appendChild(tr);
+    });
   }
 
+  function thumb(g) {
+    var t = document.createElement('span');
+    t.className = 'lb-thumb';
+    t.textContent = (g.name.trim()[0] || '?').toUpperCase();
+    var c = [];
+    if (g.image) c.push(g.image);
+    c.push('thumbs/' + g.id + '.webp', 'thumbs/' + g.id + '.png');
+    var img = new Image(), n = 0;
+    img.alt = ''; img.loading = 'lazy';
+    img.onerror = function () { n++; if (n < c.length) img.src = c[n]; else img.remove(); };
+    img.src = c[0];
+    t.appendChild(img);
+    return t;
+  }
+
+  function gameInfo(id) { return catalog[id] || { id: id, name: id }; }
+
   function paintGames() {
-    const body = $('lbGameRows');
-    body.innerHTML = `
-      <tr>
-        <td colspan="5" style="padding:24px;color:var(--muted)">
-          Per-title leaderboard requires a richer SQL function.<br>
-          Right now only the overall player ranking is live.
-        </td>
-      </tr>`;
+    var body = $('lbGameRows');
+    body.textContent = '';
+    var q = $('lbFind').value.trim().toLowerCase(), shown = 0;
+
+    data.games.forEach(function (row) {
+      var g = gameInfo(row.id);
+      if (q && g.name.toLowerCase().indexOf(q) === -1) return;
+      shown++;
+
+      var tr = document.createElement('tr');
+      tr.className = 'lb-open-row';
+      tr.dataset.game = row.id;
+      tr.appendChild(rankCell(row.rank));
+
+      var label = document.createElement('span');
+      label.className = 'lb-game';
+      var nm = document.createElement('span');
+      nm.textContent = g.name;
+      label.append(thumb(g), nm);
+      tr.appendChild(td('', label));
+
+      tr.appendChild(td('num', hours(row.sec)));
+      tr.appendChild(td('num lb-hide-sm', String(row.players)));
+
+      var top = who(row.top_name, true);
+      var t = document.createElement('small');
+      t.textContent = hours(row.top_sec);
+      top.appendChild(t);
+      tr.appendChild(td('lb-hide-sm', top));
+      body.appendChild(tr);
+    });
+
+    if (!shown) noteRow(body, 5, q ? 'No title on the board matches that.' : 'No titles have been played yet.');
+  }
+
+  function paintAll() {
+    paintMe();
+    paintPlayers();
+    paintWeek();
+    paintGames();
+  }
+
+  /* Click a title row to see its top ten. */
+  function toggleGame(tr) {
+    var next = tr.nextElementSibling;
+    if (next && next.classList.contains('lb-detail')) { next.remove(); return; }
+
+    var row = document.createElement('tr');
+    row.className = 'lb-detail';
+    var c = td('', 'Loading…');
+    c.colSpan = 5;
+    row.appendChild(c);
+    tr.after(row);
+
+    sb.rpc('sz_leaderboard_game', { p_game: tr.dataset.game }).then(function (r) {
+      if (r.error) throw r.error;
+      var ol = document.createElement('ol');
+      ol.className = 'lb-detail-list';
+      (r.data || []).forEach(function (p) {
+        var li = document.createElement('li');
+        var left = who(p.username, true);
+        var n = document.createElement('small');
+        n.textContent = '#' + p.rank;
+        left.prepend(n);
+        var right = document.createElement('span');
+        right.textContent = hours(p.sec);
+        li.append(left, right);
+        ol.appendChild(li);
+      });
+      c.textContent = '';
+      c.appendChild(ol);
+    }).catch(function () { c.textContent = "Could not load this title's players."; });
   }
 
   function show(tab) {
-    document.querySelectorAll('.lb-tab').forEach(b => {
+    document.querySelectorAll('.lb-tab').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false');
     });
     $('lbPlayers').hidden = tab !== 'players';
     $('lbWeek').hidden = tab !== 'week';
     $('lbGames').hidden = tab !== 'games';
+    try { history.replaceState(null, '', tab === 'players' ? location.pathname : '#' + tab); } catch (e) {}
   }
 
   /* =====================================================
-     INIT
+     LOAD
      ===================================================== */
-  async function init() {
-    setMsg('Loading leaderboard…');
-
-    try {
-      await loadAllTime();
-      await loadMyStats();
-
-      paintMe();
-      paintPlayers();
-      paintWeek();
-      paintGames();
-
-      setMsg('');
-    } catch (err) {
-      console.error(err);
-      setMsg('Could not load leaderboard: ' + (err.message || err));
-    }
+  function loadCatalog() {
+    return fetch('games.json').then(function (r) { return r.json(); }).then(function (d) {
+      (d.games || []).forEach(function (g) { catalog[g.id] = g; });
+    }).catch(function () {});
   }
 
-  // Tabs
-  document.querySelectorAll('.lb-tab').forEach(b => {
-    b.addEventListener('click', () => show(b.dataset.tab));
+  function load() {
+    if (loading) return Promise.resolve();
+    loading = true;
+
+    return Promise.all([sb.rpc('sz_leaderboard_all'), sb.auth.getSession()]).then(function (res) {
+      var r = res[0], session = res[1].data && res[1].data.session;
+      if (r.error) throw r.error;
+
+      data = r.data || {};
+      data.players = data.players || [];
+      data.week = data.week || [];
+      data.games = data.games || [];
+      data.of = data.of || 0;
+      data.signedIn = !!session;
+      if (session) {
+        var u = session.user;
+        data.myName = (u.user_metadata && u.user_metadata.username) || (u.email || '').split('@')[0];
+      }
+
+      setMsg('');
+      paintAll();
+    }).catch(function (err) {
+      console.error('[Leaderboard]', err);
+      setMsg('The leaderboard could not load' + (err && err.message ? ': ' + err.message : '.') +
+        ' (Has tracking.sql been run in Supabase?)');
+    }).then(function () { loading = false; });
+  }
+
+  /* =====================================================
+     WIRE UP
+     ===================================================== */
+  $('lbFind').addEventListener('input', function () { if (data) paintGames(); });
+
+  $('lbGameRows').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr.lb-open-row');
+    if (tr) toggleGame(tr);
   });
 
-  // Start
-  init();
-  show('players');
+  document.querySelectorAll('.lb-tab').forEach(function (b) {
+    b.addEventListener('click', function () { show(b.dataset.tab); });
+  });
 
+  var start = (location.hash || '').slice(1);
+  show(['week', 'games'].indexOf(start) !== -1 ? start : 'players');
+
+  setMsg('Loading leaderboard…');
+  loadCatalog().then(load);
+
+  setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
 })();
 </script>
 </body>
