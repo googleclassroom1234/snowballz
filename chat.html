@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -11,368 +10,362 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 
 <style>
+/* ---------- Tokens ---------- */
 :root {
   color-scheme: dark;
-  --bg:#0a0b0d;
-  --surface:#14161a;
-  --raise:#1f2227;
-  --line:rgba(235,242,250,.09);
-  --ink:#f7f9fb;
-  --ink2:#dde3ea;
-  --muted:#bcc4cd;
-  --red:#ff4a5c;
-  --red-fill:#c4122f;
-  --wash:235,242,250;
-  --pill:rgba(12,14,18,.5);
+
+  --bg: #0a0b0d;
+  --surface: #14161a;
+  --side: #0f1114;
+  --raise: #1f2227;
+  --line: rgba(235, 242, 250, .09);
+  --ink: #f7f9fb;
+  --ink2: #dde3ea;
+  --muted: #bcc4cd;
+  --red: #ff4a5c;
+  --red-fill: #c4122f;
+  --blue: #3989ff;
+  --green: #38c979;
+  --amber: #ffbd4a;
+  --wash: 235, 242, 250;
+  --pill: rgba(12, 14, 18, .5);
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --gap: 12px;
 }
 
-* { box-sizing:border-box; margin:0; padding:0; }
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  min-height:100vh;
-  color:var(--ink);
-  font:15px/1.5 Archivo,system-ui,sans-serif;
-  background:var(--bg);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  -webkit-font-smoothing:antialiased;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 Archivo, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-button,textarea { font:inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
 
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Shell ---------- */
 .gv-chat {
-  width:min(1100px,100%);
-  height:min(780px,94vh);
-  min-height:420px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:20px;
-  display:flex;
-  overflow:hidden;
-  box-shadow:0 30px 80px -20px rgba(0,0,0,.75);
+  position: relative;
+  display: flex;
+  width: min(1100px, 100%);
+  height: min(780px, 94vh);
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .75);
 }
 
-.gv-chat-frame { display:flex; width:100%; height:100%; }
+.gv-chat-frame { display: flex; width: 100%; height: 100%; }
 
-/* Sidebar */
-.gv-chat-side {
-  width:250px;
-  flex-shrink:0;
-  background:#0f1114;
-  border-right:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-}
-
-.gv-chat-side-head {
-  height:64px;
-  padding:0 18px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-}
-
-.gv-brand {
-  font-size:19px;
-  font-weight:800;
-  letter-spacing:-.7px;
-}
-
-.gv-brand span { color:var(--red); }
-
+/* ---------- Shared bits ---------- */
 .gv-chat-icon {
-  width:34px;
-  height:34px;
-  border-radius:9px;
-  display:grid;
-  place-items:center;
-  color:var(--muted);
-  background:none;
-  border:1px solid transparent;
-  cursor:pointer;
-  font-size:20px;
-  text-decoration:none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
 }
-
-.gv-chat-icon:hover {
-  background:var(--raise);
-  color:var(--ink);
-}
-
-.gv-chat-list { flex:1; padding:12px 9px; }
-
-.gv-chat-section {
-  padding:8px 11px;
-  color:var(--muted);
-  font-size:11px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-
-.gv-chat-row {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  width:100%;
-  padding:10px 12px;
-  border-radius:12px;
-  background:rgba(var(--wash),.07);
-  color:var(--ink);
-}
-
-.gv-chat-dot {
-  width:36px;
-  height:36px;
-  border-radius:11px;
-  background:var(--raise);
-  display:grid;
-  place-items:center;
-  font-weight:800;
-  color:var(--red);
-}
-
-.gv-chat-row-text {
-  display:flex;
-  flex-direction:column;
-}
-
-.gv-chat-row-name { font-weight:700; font-size:14px; }
-.gv-chat-row-last { font-size:12px; color:var(--muted); }
-
-.gv-chat-foot {
-  padding:14px;
-  border-top:1px solid var(--line);
-}
+.gv-chat-icon:hover { background: var(--raise); color: var(--ink); }
 
 .gv-chat-pill {
-  width:100%;
-  min-height:38px;
-  border-radius:999px;
-  border:1px solid var(--line);
-  background:transparent;
-  color:var(--ink);
-  font-size:13px;
-  font-weight:600;
-  cursor:pointer;
-  text-decoration:none;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gv-chat-pill:hover { background: var(--raise); }
+.gv-chat-pill.primary { background: var(--red-fill); border-color: transparent; color: #fff; }
+.gv-chat-pill.primary:hover { background: var(--red); }
+
+/* ---------- Sidebar ---------- */
+.gv-chat-side {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--side);
+  border-right: 1px solid var(--line);
 }
 
-.gv-chat-pill:hover { background:var(--raise); }
-
-.gv-chat-pill.primary {
-  background:var(--red-fill);
-  border-color:transparent;
-  color:#fff;
-}
-
-/* Main */
-.gv-chat-main {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-}
-
+.gv-chat-side-head,
 .gv-chat-head {
-  min-height:64px;
-  padding:0 18px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  border-bottom:1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-height: 64px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.gv-chat-side-head { justify-content: space-between; }
+
+.gv-brand { font-size: 19px; font-weight: 800; letter-spacing: -.7px; }
+.gv-brand span { color: var(--red); }
+
+.gv-chat-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--gap) 9px;
 }
 
-.gv-chat-title { flex:1; min-width:0; }
+.gv-chat-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 11px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.gv-chat-section:first-child { padding-top: 4px; }
+.gv-chat-section .gv-chat-icon { width: 26px; height: 26px; font-size: 18px; }
 
-.gv-chat-title b {
-  display:block;
-  font-size:16px;
-  font-weight:700;
+.gv-chat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+}
+.gv-chat-row:hover { background: rgba(var(--wash), .04); }
+.gv-chat-row.active { background: rgba(var(--wash), .09); }
+
+.gv-chat-dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--raise);
+  color: var(--red);
+  font-weight: 800;
 }
 
-.gv-chat-title small {
-  font-size:12px;
-  color:var(--muted);
+.gv-chat-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.gv-chat-row-name,
+.gv-chat-row-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-chat-row-name { font-size: 14px; font-weight: 700; }
+.gv-chat-row-last { color: var(--muted); font-size: 12px; }
+
+.gv-unread {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--red-fill);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
 }
 
-.gv-connection {
-  font-size:12px;
-  color:var(--muted);
-  display:flex;
-  align-items:center;
-  gap:7px;
+.gv-chat-hint { padding: 6px 12px; color: var(--muted); font-size: 12px; }
+
+.gv-chat-foot { padding: 14px; border-top: 1px solid var(--line); }
+
+/* New message search */
+.gv-chat-new { padding: 4px 4px 8px; }
+
+.gv-chat-search {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(var(--wash), .12);
+  border-radius: 999px;
+  outline: 0;
+  background: var(--pill);
+  font-size: 13px;
 }
+.gv-chat-search:focus { border-color: rgba(var(--wash), .3); }
+.gv-chat-search::placeholder { color: var(--muted); }
 
-.gv-connection::before {
-  content:"";
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#888;
-}
+/* ---------- Main ---------- */
+.gv-chat-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 
-.gv-connection.connected::before { background:#38c979; }
-.gv-connection.error::before { background:var(--red); }
+.gv-chat-title { flex: 1; min-width: 0; }
+.gv-chat-title b { display: block; overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.gv-chat-title small { color: var(--muted); font-size: 12px; }
 
+.gv-menu { display: none; }
+
+.gv-connection { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.gv-connection::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #888; }
+.gv-connection.connected::before { background: var(--green); }
+.gv-connection.error::before { background: var(--red); }
+
+/* ---------- Messages ---------- */
 .gv-chat-log {
-  flex:1;
-  overflow-y:auto;
-  padding:22px 26px 28px;
-  display:flex;
-  flex-direction:column;
-  gap:20px;
-  scroll-behavior:smooth;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  padding: 22px 26px 28px;
+  scroll-behavior: smooth;
 }
 
-.gv-msg { max-width:72ch; overflow-wrap:anywhere; }
+.gv-msg { max-width: 72ch; overflow-wrap: anywhere; }
 
-.gv-msg-head {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  margin-bottom:4px;
-}
+.gv-msg-head { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
 
 .gv-msg-name {
-  background:none;
-  border:none;
-  color:var(--ink);
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-  padding:0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
 }
+.gv-msg-name:hover { color: var(--red); }
 
-.gv-msg-name:hover { color:var(--red); }
-
-.gv-msg-time {
-  font-size:11px;
-  color:var(--muted);
-}
+.gv-msg-time { color: var(--muted); font-size: 11px; }
 
 .gv-msg-body {
-  font-size:14.5px;
-  line-height:1.6;
-  color:var(--ink2);
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  color: var(--ink2);
+  font-size: 14.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .gv-verified-badge {
-  display:inline-grid;
-  place-items:center;
-  width:15px;
-  height:15px;
-  margin-left:4px;
-  border-radius:50%;
-  background:#3989ff;
-  color:white;
-  font-size:10px;
-  vertical-align:middle;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 10px;
+  vertical-align: middle;
 }
+.gv-verified-check { line-height: 1; }
 
-.gv-verified-check { line-height:1; }
+.gv-chat-empty { margin: auto; padding: 30px; color: var(--muted); text-align: center; }
+.gv-chat-empty a { color: var(--red); }
 
-.gv-chat-empty {
-  margin:auto;
-  text-align:center;
-  color:var(--muted);
-  padding:30px;
-}
-
-.gv-chat-form {
-  padding:14px 18px;
-  border-top:1px solid var(--line);
-}
+/* ---------- Composer ---------- */
+.gv-chat-form { padding: 14px 18px; border-top: 1px solid var(--line); }
 
 .gv-chat-input-wrap {
-  display:flex;
-  align-items:flex-end;
-  gap:10px;
-  padding:8px 9px 8px 17px;
-  border-radius:17px;
-  background:var(--pill);
-  border:1px solid rgba(var(--wash),.12);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 9px 8px 17px;
+  border: 1px solid rgba(var(--wash), .12);
+  border-radius: 17px;
+  background: var(--pill);
 }
 
 .gv-chat-input {
-  flex:1;
-  min-width:0;
-  min-height:38px;
-  max-height:120px;
-  resize:vertical;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--ink);
-  padding:9px 0;
-  font:14px/1.5 Archivo,system-ui,sans-serif;
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  max-height: 120px;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
 }
-
-.gv-chat-input::placeholder { color:var(--muted); }
-
-.gv-chat-input:disabled { opacity:.5; }
+.gv-chat-input::placeholder { color: var(--muted); }
+.gv-chat-input:disabled { opacity: .5; }
 
 .gv-chat-send {
-  height:38px;
-  padding:0 20px;
-  border-radius:999px;
-  background:var(--red-fill);
-  border:0;
-  color:white;
-  font-weight:700;
-  font-size:13px;
-  cursor:pointer;
+  height: 38px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red-fill);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
 }
-
-.gv-chat-send:hover { background:var(--red); }
-.gv-chat-send:disabled { opacity:.5; cursor:not-allowed; }
+.gv-chat-send:hover { background: var(--red); }
+.gv-chat-send:disabled { opacity: .5; cursor: not-allowed; }
 
 .gv-chat-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:7px 5px 0;
-  font-size:11px;
-  color:var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 5px 0;
+  color: var(--muted);
+  font-size: 11px;
 }
 
-#characterCount.warning { color:#ffbd4a; }
-#characterCount.limit { color:var(--red); }
+#characterCount.warning { color: var(--amber); }
+#characterCount.limit { color: var(--red); }
+#chatStatus { font-size: 12px; }
+#chatStatus.error { color: var(--red); }
 
-#chatStatus {
-  color:var(--muted);
-  font-size:12px;
-}
+/* ---------- Mobile ---------- */
+@media (max-width: 720px) {
+  body { padding: 0; }
 
-#chatStatus.error { color:var(--red); }
+  .gv-chat { height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
 
-@media(max-width:720px) {
-  body { padding:0; }
-  .gv-chat {
-    height:100dvh;
-    min-height:0;
-    border-radius:0;
-    border:0;
+  .gv-chat-side {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: min(300px, 85%);
+    transform: translateX(-100%);
+    transition: transform .25s ease;
   }
-  .gv-chat-side { display:none; }
-  .gv-chat-log { padding:18px 15px; }
-  .gv-chat-form { padding:12px; }
-  .gv-connection { font-size:0; }
+  .gv-chat.side-open .gv-chat-side { transform: none; box-shadow: 20px 0 60px rgba(0, 0, 0, .6); }
+
+  .gv-menu { display: grid; }
+  .gv-chat-log { padding: 18px 15px; }
+  .gv-chat-form { padding: 12px; }
+  .gv-connection { font-size: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-chat-side { transition: none; }
+  .gv-chat-log { scroll-behavior: auto; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="gv-chat" role="application" aria-label="Snowballz Chat">
+<div class="gv-chat" id="chatRoot" role="application" aria-label="Snowballz Chat">
   <div class="gv-chat-frame">
 
     <aside class="gv-chat-side">
@@ -382,15 +375,27 @@ button,textarea { font:inherit; }
       </div>
 
       <div class="gv-chat-list">
-        <div class="gv-chat-section">Your chats</div>
+        <div class="gv-chat-section">Channels</div>
 
-        <div class="gv-chat-row" aria-current="true">
+        <button class="gv-chat-row active" id="serverRow" type="button" aria-current="true">
           <span class="gv-chat-dot">#</span>
           <span class="gv-chat-row-text">
             <span class="gv-chat-row-name">Server chat</span>
             <span class="gv-chat-row-last">Everyone on Snowballz</span>
           </span>
+        </button>
+
+        <div class="gv-chat-section">
+          Private chats
+          <button class="gv-chat-icon" id="newDmButton" type="button" title="New private chat" aria-label="New private chat" aria-expanded="false">+</button>
         </div>
+
+        <div class="gv-chat-new" id="newDmPanel" hidden>
+          <input class="gv-chat-search" id="userSearch" type="search" placeholder="Find a username" autocomplete="off" spellcheck="false" maxlength="32" aria-label="Find a username">
+          <div id="userResults"></div>
+        </div>
+
+        <div id="dmList"></div>
       </div>
 
       <div class="gv-chat-foot">
@@ -400,9 +405,11 @@ button,textarea { font:inherit; }
 
     <section class="gv-chat-main">
       <header class="gv-chat-head">
+        <button class="gv-chat-icon gv-menu" id="menuButton" type="button" aria-label="Show chats">☰</button>
+
         <div class="gv-chat-title">
-          <b>Server chat</b>
-          <small>Everyone on Snowballz</small>
+          <b id="chatTitle">Server chat</b>
+          <small id="chatSubtitle">Everyone on Snowballz</small>
         </div>
 
         <span id="connectionStatus" class="gv-connection connecting">Connecting</span>
@@ -426,9 +433,7 @@ button,textarea { font:inherit; }
             disabled
           ></textarea>
 
-          <button id="sendButton" class="gv-chat-send" type="submit" disabled>
-            Send
-          </button>
+          <button id="sendButton" class="gv-chat-send" type="submit" disabled>Send</button>
         </div>
 
         <div class="gv-chat-bottom">
@@ -477,15 +482,22 @@ button,textarea { font:inherit; }
   const MESSAGE_LIMIT = 200;
   const POLL_INTERVAL = 5000;
 
+  const SERVER_CHAT = { type: "server" };
+
   let currentUser = null;
   let currentUsername = "User";
   let currentVerified = false;
+
+  let activeChat = SERVER_CHAT;     // SERVER_CHAT or { type: "dm", id, name }
+  let threads = [];                 // private chat list
+  let searchTimer = null;
 
   let pollTimer = null;
   let loadingMessages = false;
   let sendingMessage = false;
   let profileCache = new Map();
 
+  const rootEl = document.getElementById("chatRoot");
   const messagesEl = document.getElementById("messages");
   const messageInput = document.getElementById("messageInput");
   const sendButton = document.getElementById("sendButton");
@@ -493,6 +505,16 @@ button,textarea { font:inherit; }
   const chatStatus = document.getElementById("chatStatus");
   const connectionStatus = document.getElementById("connectionStatus");
   const chatForm = document.getElementById("chatForm");
+
+  const chatTitle = document.getElementById("chatTitle");
+  const chatSubtitle = document.getElementById("chatSubtitle");
+  const serverRow = document.getElementById("serverRow");
+  const dmList = document.getElementById("dmList");
+  const newDmButton = document.getElementById("newDmButton");
+  const newDmPanel = document.getElementById("newDmPanel");
+  const userSearch = document.getElementById("userSearch");
+  const userResults = document.getElementById("userResults");
+  const menuButton = document.getElementById("menuButton");
 
   /* =====================================================
      STATUS
@@ -593,6 +615,11 @@ button,textarea { font:inherit; }
       message.is_verified === true ||
       message.author_verified === true
     );
+  }
+
+  function nameOf(userId) {
+    const cached = profileCache.get(userId);
+    return cached?.username || cached?.display_name || "User";
   }
 
   async function loadProfilesForMessages(messages) {
@@ -740,8 +767,9 @@ button,textarea { font:inherit; }
      RENDER MESSAGES
      ===================================================== */
 
-  function renderMessages(messages) {
+  function renderMessages(messages, forceScroll) {
     const wasNearBottom =
+      forceScroll ||
       messagesEl.scrollHeight -
       messagesEl.scrollTop -
       messagesEl.clientHeight < 150;
@@ -749,11 +777,11 @@ button,textarea { font:inherit; }
     messagesEl.innerHTML = "";
 
     if (!messages || !messages.length) {
-      messagesEl.innerHTML = `
-        <div class="gv-chat-empty">
-          No messages yet. Start the conversation!
-        </div>
-      `;
+      const text = activeChat.type === "dm"
+        ? `No messages yet. Say hi to ${escapeHTML(activeChat.name)}!`
+        : "No messages yet. Start the conversation!";
+
+      messagesEl.innerHTML = `<div class="gv-chat-empty">${text}</div>`;
       return;
     }
 
@@ -775,27 +803,33 @@ button,textarea { font:inherit; }
 
   /* =====================================================
      LOAD MESSAGES
+     Server chat: gv_chat_recent. Private chat: gv_dm_recent.
      ===================================================== */
 
-  async function loadMessages() {
-    if (loadingMessages || !currentUser) return;
+  async function loadMessages(force = false) {
+    if ((loadingMessages && !force) || !currentUser) return;
 
+    const chat = activeChat;
     loadingMessages = true;
 
     try {
-      const { data, error } = await supabase.rpc(
-        "gv_chat_recent",
-        { p_limit: MESSAGE_LIMIT }
-      );
+      const { data, error } = chat.type === "dm"
+        ? await supabase.rpc("gv_dm_recent", { p_with: chat.id, p_limit: MESSAGE_LIMIT })
+        : await supabase.rpc("gv_chat_recent", { p_limit: MESSAGE_LIMIT });
 
       if (error) throw error;
+
+      // The user switched chats while this request was running.
+      if (chat !== activeChat) return;
 
       const messages = Array.isArray(data) ? data : [];
 
       await loadProfilesForMessages(messages);
 
       setConnection("Connected");
-      renderMessages(messages);
+      renderMessages(messages, force);
+
+      if (chat.type === "dm") markRead(chat.id);
 
     } catch (error) {
       console.error("[Snowballz Chat] Loading messages:", error);
@@ -832,22 +866,27 @@ button,textarea { font:inherit; }
     sendButton.textContent = "Sending...";
 
     try {
-      const mentions = extractMentions(body);
+      let result;
 
-      const { data, error } = await supabase.rpc(
-        "gv_chat_send",
-        {
+      if (activeChat.type === "dm") {
+        result = await supabase.rpc("gv_dm_send", {
+          p_to: activeChat.id,
+          p_body: body
+        });
+      } else {
+        result = await supabase.rpc("gv_chat_send", {
           p_body: body,
-          p_mentions: mentions
-        }
-      );
+          p_mentions: extractMentions(body)
+        });
+      }
 
-      if (error) throw error;
+      if (result.error) throw result.error;
 
       messageInput.value = "";
       updateCharacterCount();
 
-      await loadMessages();
+      await loadMessages(true);
+      if (activeChat.type === "dm") loadThreads();
       showStatus("Message sent.");
 
     } catch (error) {
@@ -858,6 +897,172 @@ button,textarea { font:inherit; }
       sendButton.disabled = !currentUser;
       sendButton.textContent = "Send";
       messageInput.focus();
+    }
+  }
+
+  /* =====================================================
+     PRIVATE CHATS
+     ===================================================== */
+
+  async function markRead(userId) {
+    try {
+      await supabase.rpc("gv_dm_mark_read", { p_with: userId });
+
+      const thread = threads.find(t => t.other_id === userId);
+      if (thread && thread.unread) {
+        thread.unread = 0;
+        renderThreads();
+      }
+    } catch (error) {
+      console.error("[Snowballz Chat] Mark read:", error);
+    }
+  }
+
+  async function loadThreads() {
+    if (!currentUser) return;
+
+    try {
+      const { data, error } = await supabase.rpc("gv_dm_threads");
+
+      if (error) throw error;
+
+      threads = Array.isArray(data) ? data : [];
+
+      await loadProfilesForMessages(threads.map(t => ({ user_id: t.other_id })));
+
+      renderThreads();
+    } catch (error) {
+      console.error("[Snowballz Chat] Loading private chats:", error);
+      dmList.innerHTML = `<div class="gv-chat-hint">Private chats are unavailable right now.</div>`;
+    }
+  }
+
+  function renderThreads() {
+    const list = [...threads];
+
+    // A chat that was just opened but has no messages yet still shows up.
+    if (activeChat.type === "dm" && !list.some(t => t.other_id === activeChat.id)) {
+      list.unshift({ other_id: activeChat.id, last_body: "New chat", unread: 0 });
+    }
+
+    if (!list.length) {
+      dmList.innerHTML = `<div class="gv-chat-hint">No private chats yet. Press + to start one.</div>`;
+      return;
+    }
+
+    dmList.innerHTML = list.map(t => {
+      const name = nameOf(t.other_id);
+      const active = activeChat.type === "dm" && activeChat.id === t.other_id;
+      const unread = t.unread > 0
+        ? `<span class="gv-unread">${t.unread > 99 ? "99+" : t.unread}</span>`
+        : "";
+
+      return `
+        <button class="gv-chat-row${active ? " active" : ""}" type="button"
+          data-dm-id="${escapeHTML(t.other_id)}">
+          <span class="gv-chat-dot">${escapeHTML(name.charAt(0).toUpperCase())}</span>
+          <span class="gv-chat-row-text">
+            <span class="gv-chat-row-name">${escapeHTML(name)}</span>
+            <span class="gv-chat-row-last">${escapeHTML(t.last_body || "")}</span>
+          </span>
+          ${unread}
+        </button>
+      `;
+    }).join("");
+  }
+
+  function openChat(chat) {
+    activeChat = chat;
+
+    const isDm = chat.type === "dm";
+
+    chatTitle.textContent = isDm ? chat.name : "Server chat";
+    chatSubtitle.textContent = isDm ? "Private chat" : "Everyone on Snowballz";
+
+    serverRow.classList.toggle("active", !isDm);
+    if (!isDm) serverRow.setAttribute("aria-current", "true");
+    else serverRow.removeAttribute("aria-current");
+
+    if (currentUser) {
+      messageInput.placeholder = isDm
+        ? `Message ${chat.name}...`
+        : "Message the Snowballz community...";
+    }
+
+    renderThreads();
+    rootEl.classList.remove("side-open");
+
+    messagesEl.innerHTML = `<div class="gv-chat-empty">Loading messages...</div>`;
+    loadMessages(true);
+    if (currentUser) messageInput.focus();
+  }
+
+  function openDm(userId, name) {
+    if (!userId || (currentUser && userId === currentUser.id)) return;
+
+    if (name && !profileCache.has(userId)) {
+      profileCache.set(userId, { id: userId, username: name });
+    }
+
+    openChat({ type: "dm", id: userId, name: name || nameOf(userId) });
+  }
+
+  /* ---------- Find a user to message ---------- */
+
+  function toggleNewDm(show) {
+    const open = typeof show === "boolean" ? show : newDmPanel.hidden;
+
+    newDmPanel.hidden = !open;
+    newDmButton.setAttribute("aria-expanded", String(open));
+
+    if (open) {
+      userSearch.focus();
+    } else {
+      userSearch.value = "";
+      userResults.innerHTML = "";
+    }
+  }
+
+  async function searchUsers() {
+    // Usernames are letters, numbers and underscores only.
+    const query = userSearch.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+
+    if (!query) {
+      userResults.innerHTML = "";
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, username, display_name, verified")
+        .ilike("username", `${query}%`)
+        .neq("id", currentUser.id)
+        .limit(8);
+
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        userResults.innerHTML = `<div class="gv-chat-hint">No users found.</div>`;
+        return;
+      }
+
+      for (const profile of data) profileCache.set(profile.id, profile);
+
+      userResults.innerHTML = data.map(profile => `
+        <button class="gv-chat-row" type="button"
+          data-pick-id="${escapeHTML(profile.id)}"
+          data-pick-name="${escapeHTML(profile.username || profile.display_name || "User")}">
+          <span class="gv-chat-dot">${escapeHTML((profile.username || "?").charAt(0).toUpperCase())}</span>
+          <span class="gv-chat-row-text">
+            <span class="gv-chat-row-name">${escapeHTML(profile.username || profile.display_name || "User")}</span>
+          </span>
+        </button>
+      `).join("");
+
+    } catch (error) {
+      console.error("[Snowballz Chat] User search:", error);
+      userResults.innerHTML = `<div class="gv-chat-hint">Search failed. Try again.</div>`;
     }
   }
 
@@ -876,6 +1081,7 @@ button,textarea { font:inherit; }
       if (!currentUser) {
         currentUsername = "User";
         currentVerified = false;
+        threads = [];
 
         messageInput.disabled = true;
         messageInput.placeholder = "Sign in to Snowballz to chat...";
@@ -885,10 +1091,12 @@ button,textarea { font:inherit; }
 
         messagesEl.innerHTML = `
           <div class="gv-chat-empty">
-            You need to <a href="./" style="color:var(--red)">sign in to Snowballz</a>
+            You need to <a href="./">sign in to Snowballz</a>
             before you can view or send messages.
           </div>
         `;
+
+        dmList.innerHTML = `<div class="gv-chat-hint">Sign in to use private chats.</div>`;
 
         stopPolling();
         return;
@@ -916,10 +1124,13 @@ button,textarea { font:inherit; }
       }
 
       messageInput.disabled = false;
-      messageInput.placeholder = "Message the Snowballz community...";
+      messageInput.placeholder = activeChat.type === "dm"
+        ? `Message ${activeChat.name}...`
+        : "Message the Snowballz community...";
       sendButton.disabled = false;
 
-      await loadMessages();
+      await loadMessages(true);
+      loadThreads();
       startPolling();
 
     } catch (error) {
@@ -952,6 +1163,7 @@ button,textarea { font:inherit; }
     pollTimer = setInterval(() => {
       if (currentUser && !document.hidden) {
         loadMessages();
+        loadThreads();
       }
     }, POLL_INTERVAL);
   }
@@ -981,6 +1193,7 @@ button,textarea { font:inherit; }
     sendMessage();
   });
 
+  // Clicking a username opens a private chat with that person.
   messagesEl.addEventListener("click", event => {
     const button = event.target.closest(".gv-msg-name");
 
@@ -990,8 +1203,40 @@ button,textarea { font:inherit; }
 
     if (userId) {
       console.log("[Snowballz Chat] Username clicked:", userId);
+      openDm(userId, nameOf(userId));
     }
   });
+
+  serverRow.addEventListener("click", () => openChat(SERVER_CHAT));
+
+  dmList.addEventListener("click", event => {
+    const row = event.target.closest("[data-dm-id]");
+    if (row) openDm(row.dataset.dmId, nameOf(row.dataset.dmId));
+  });
+
+  newDmButton.addEventListener("click", () => {
+    if (!currentUser) {
+      showError("Sign in to Snowballz to start a private chat.");
+      return;
+    }
+    toggleNewDm();
+  });
+
+  userSearch.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchUsers, 250);
+  });
+
+  userResults.addEventListener("click", event => {
+    const row = event.target.closest("[data-pick-id]");
+
+    if (!row) return;
+
+    toggleNewDm(false);
+    openDm(row.dataset.pickId, row.dataset.pickName);
+  });
+
+  menuButton.addEventListener("click", () => rootEl.classList.toggle("side-open"));
 
   /* =====================================================
      PUBLIC API
@@ -1001,7 +1246,8 @@ button,textarea { font:inherit; }
     loadMessages,
     sendMessage,
     updateUser,
-    showError
+    showError,
+    openDm
   };
 
   /* =====================================================
