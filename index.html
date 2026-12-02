@@ -279,163 +279,11 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 </main>
 
 <script>
-(function(){
-'use strict';
-var $=function(s){return document.querySelector(s)};
-var SEED='highway-swerve|Highway Swerve|Racing/Driving;grand-theft-auto-vice-city|Grand Theft Auto Vice City|Action;traffic-rider|Traffic Rider|Driving/Racing;fortnite-z|Fortnite Z|Shooter;indian-truck-simulator|Indian Truck Simulator|Simulation/Driving;escape-road-2|Escape Road 2|Driving;rocketleague|Rocket League|Sports;slope|Slope|Arcade;sprinter|Sprinter|Skill;stack|Stack|Arcade;geometrydash|Geometry Dash|Platformer/Rhythm;snowrider3d|Snow Rider 3D|Sports;drifthunters|Drift Hunters|Racing;drivemad|Drive Mad|Driving;stickman-hook|Stickman Hook|Arcade;blackjack|Blackjack|Strategy;escape-road|Escape Road|Driving;amazing-rope-police|Amazing Rope Police|Action;drift-boss|Drift Boss|Driving;happywheels|Happy Wheels|Skill;retro-bowl|Retro Bowl|Sports;cluster-rush|Cluster Rush|Platformer;bitlife|BitLife|Simulation;aquapark-slides|Aquapark Slides|Arcade;paperio|Paper.io|Multiplayer;brotato|Brotato|Shooter;bottle-flip-3d|Bottle Flip 3D|Skill;going-balls|Going Balls|Arcade;basketball-stars|Basketball Stars|Sports;motox3m|Moto X3M|Racing;timeshooter1|Time Shooter|Shooter;minecraft|Minecraft|Sandbox;slime-rancher|Slime Rancher|Simulation;retrobowlcollege|Retro Bowl College|Sports;bit-planes|Bit Planes|Arcade;motox3m-spooky|Moto X3M Spooky Land|Racing;stickmangolf|Stickman Golf|Sports;subway-surfers|Subway Surfers|Arcade;crossyroad|Crossy Road|Arcade;ice-dodo|Ice Dodo|Platformer;football-bros|Football Bros|Sports;slope2|Slope 2|Arcade;basket-bros|Basket Bros|Sports;2048|2048|Puzzle;angry-sharks|Angry Sharks|Arcade;wordle|Wordle|Puzzle;backrooms|The Backrooms|Horror;big-neon-tower|Big Neon Tower|Platformer;madalincars|Madalin Cars|Driving';
-var G=parse(SEED),CATS=[],starred=load('sz.starred',[]),S={cat:'All',sort:'popular',q:'',shown:48},rm=matchMedia('(prefers-reduced-motion: reduce)');
-function parse(s){return s.split(';').map(function(x,i){var p=x.split('|');return{id:p[0],file:p[0],name:p[1],cats:p[2].split('/'),rank:i,added:i<2?'9':''}})}
-function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function norm(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-function byId(id){return G.filter(function(g){return g.id===id})[0]}
-window.szCatalog=function(){return G};
-/* Icons: use the game's "img" from games.json when it has one; otherwise look for thumbs/<id>.webp, then .png, .jpg, .jpeg. */
-window.szNext=function(i){var l=['webp','png','jpg','jpeg'],n=(+i.dataset.n||0)+1;if(i.dataset.id&&n<l.length){i.dataset.n=n;i.src='thumbs/'+i.dataset.id+'.'+l[n]}else i.remove()};
-function art(g){var im=g.img?'src="'+esc(g.img)+'"':'src="thumbs/'+encodeURIComponent(g.id)+'.webp" data-id="'+encodeURIComponent(g.id)+'"';return '<span class="art"><i>'+esc(g.name.charAt(0))+'</i><img alt="" loading="lazy" '+im+' onerror="szNext(this)"></span>'}
-function starBtn(id,name){var on=starred.indexOf(id)>-1;return '<button type="button" class="star" data-star="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Unstar ':'Star ')+esc(name)+'"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>'}
-function cell(g){var c=document.createElement('div');c.className='cell';var folder=g.file||g.id;c.innerHTML='<a class="tile" href="Games/'+encodeURIComponent(folder)+'/index.html" title="'+esc(g.name)+'"><span class="lift">'+art(g)+'</span><span class="name">'+esc(g.name)+'</span></a>'+starBtn(g.id,g.name);return c}
-
-function shelf(id,list){
-  var row=$('#'+id);row.replaceChildren.apply(row,list.map(cell));
-  var end=row.parentNode.querySelector('.head-end');
-  if(end.children.length)return;
-  [['left',-1],['right',1]].forEach(function(d){
-    var b=document.createElement('button');b.type='button';b.className='arrow';b.setAttribute('aria-label','Scroll '+(d[1]<0?'back':'forward'));
-    b.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-'+d[0]+'"/></svg>';
-    b.onclick=function(){row.scrollBy({left:d[1]*row.clientWidth*.8,behavior:rm.matches?'auto':'smooth'})};end.appendChild(b)});
-  var u=function(){var a=end.querySelectorAll('.arrow');a[0].disabled=row.scrollLeft<4;a[1].disabled=row.scrollLeft+row.clientWidth>row.scrollWidth-4;a[0].hidden=a[1].hidden=row.scrollWidth<=row.clientWidth+4};
-  row.addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();
-}
-function personal(){
-  var st=starred.map(byId).filter(Boolean);$('#starred-sec').hidden=!st.length;if(st.length)shelf('starred',st);
-  shelf('popular',G.filter(function(g){return g.id!=='polytrack'}).slice(0,16));
-}
-function results(){
-  var q=norm(S.q),l=G.slice();
-  if(q)return l.filter(function(g){return norm(g.name).indexOf(q)>-1||g.id.replace(/-/g,'').indexOf(q.replace(/ /g,''))>-1||norm(g.cats.join(' ')).indexOf(q)>-1});
-  if(S.cat!=='All')l=l.filter(function(g){return g.cats.indexOf(S.cat)>-1});
-  if(S.sort==='az')l.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});
-  else if(S.sort==='new')l.sort(function(a,b){return b.added.localeCompare(a.added)||a.name.localeCompare(b.name)});
-  else l.sort(function(a,b){return a.rank-b.rank});
-  return l;
-}
-function lib(){
-  var l=results(),q=!!norm(S.q),shown=l.slice(0,S.shown),g=$('#grid');
-  g.replaceChildren.apply(g,shown.map(cell));
-  $('#lib-h').textContent=q?'Results for “'+S.q.trim()+'”':S.cat==='All'?'All titles':S.cat;
-  $('#lib-count').textContent=(q||S.cat!=='All'?l.length:G.length).toLocaleString();
-  $('#empty').hidden=l.length>0;$('#more').hidden=shown.length>=l.length;
-  $('#lib-tools').hidden=$('#sort').hidden=q;$('#home').hidden=$('#stage').hidden=$('#stage-art').hidden=q;
-  $('#lib-status').textContent=q?l.length.toLocaleString()+(l.length===1?' title':' titles')+' found':'';
-}
-function chips(){
-  var have={};G.forEach(function(g){g.cats.forEach(function(c){have[c]=1})});
-  CATS=['All'].concat(Object.keys(have).sort());
-  $('#chips').innerHTML=CATS.map(function(c){return '<button type="button" class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(c===S.cat)+'">'+esc(c)+'</button>'}).join('');
-}
-
-/* clicks */
-document.addEventListener('click',function(e){
-  var s=e.target.closest('[data-star]');
-  if(s){e.preventDefault();var id=s.dataset.star,i=starred.indexOf(id);i>-1?starred.splice(i,1):starred.push(id);save('sz.starred',starred);
-    document.querySelectorAll('[data-star="'+id+'"]').forEach(function(b){var on=starred.indexOf(id)>-1,g=byId(id);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Unstar ':'Star ')+(g?g.name:id))});
-    personal();return}
-  var c=e.target.closest('.chip');
-  if(c){S.cat=c.dataset.cat;S.shown=48;document.querySelectorAll('.chip').forEach(function(b){b.setAttribute('aria-pressed',b===c)});lib()}
-  var so=e.target.closest('[data-sort]');
-  if(so){S.sort=so.dataset.sort;S.shown=48;document.querySelectorAll('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b===so)});lib()}
-  if(!e.target.closest('.wrap'))closePick();
-});
-$('#more').onclick=function(){S.shown+=48;lib()};
-
-/* search */
-var t;$('#q').addEventListener('input',function(){S.q=this.value;S.shown=48;$('#clear').hidden=!norm(this.value);clearTimeout(t);t=setTimeout(lib,80);if(norm(this.value))scrollTo(0,0)});
-$('#search-form').addEventListener('submit',function(e){e.preventDefault();lib()});
-$('#clear').onclick=function(){$('#q').value='';S.q='';this.hidden=true;lib();$('#q').focus()};
-document.addEventListener('keydown',function(e){
-  if(e.key==='/'&&!e.target.matches('input,textarea')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();$('#q').focus()}
-  if(e.key==='Escape'){if(!$('#pick').hidden){closePick();$('#surprise').focus()}else if(S.q)$('#clear').click()}
-});
-
-/* surprise me */
-function closePick(){$('#pick').hidden=true;$('#surprise').setAttribute('aria-expanded','false')}
-function roll(){
-  var g=G[Math.floor(Math.random()*Math.min(G.length,600))],p=$('#pick');
-  p.innerHTML=art(g)+'<div><p class="pick-name">'+esc(g.name)+'</p><p class="pick-cat">'+esc(g.cats[0]||'Title')+'</p></div><div class="pick-actions"><a class="btn btn-red" href="Games/'+encodeURIComponent(g.file||g.id)+'/index.html"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</a><button class="btn" type="button" id="again">Roll again</button></div>';
-  $('#again').onclick=roll;p.hidden=false;$('#surprise').setAttribute('aria-expanded','true');
-}
-$('#surprise').onclick=function(){$('#pick').hidden?roll():closePick()};
-
-/* New releases */
-(function(){
-  var R=[{id:'highway-swerve',name:'Highway Swerve',meta:'Racing · Driving',img:'thumbs/highway-swerve.webp'},{id:'grand-theft-auto-vice-city',name:'Grand Theft Auto Vice City',meta:'Action',img:'thumbs/grand-theft-auto-vice-city-wide.webp'}],row=$('#new');
-  R.forEach(function(g){
-    var b=g.img.replace(/^thumbs\//,'').replace(/\.webp$/,''),a=document.createElement('a');a.className='feature wide in';a.href='Games/'+g.id+'/index.html';a.title=g.name;
-    a.innerHTML='<img alt="" decoding="async" class="feature-bg" src="'+g.img+'" data-id="'+b+'" onerror="szNext(this)"><img alt="" decoding="async" class="feature-art" src="'+g.img+'" data-id="'+b+'" onerror="szNext(this)"><span class="feature-text"><span class="feature-tag">New</span><span class="feature-name"></span><span class="feature-meta"></span></span>';
-    a.querySelector('.feature-name').textContent=g.name;a.querySelector('.feature-meta').textContent=g.meta;row.appendChild(a)})
-})();
-
-/* theme and motion */
-$('#theme').onclick=function(){var d=document.documentElement,l=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=l;try{localStorage.setItem('sz.theme',l)}catch(e){}};
-var motion=!rm.matches&&load('sz.motion',true);
-var sw=$('#motion');function paintMotion(){sw.setAttribute('aria-checked',motion)}paintMotion();
-sw.onclick=function(){motion=!motion;save('sz.motion',motion);paintMotion();snow()};
-
-/* snow: three depths of flakes, nudged by scrolling. Off when motion is off or the tab is hidden. */
-var cv=null,cx,fl=[],W,H,raf=0,last=0,push=0,ly=0;
-function snow(){
-  if(!motion){cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=null}return}
-  if(cv)return;
-  cv=document.createElement('canvas');cv.className='snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');size();
-  last=0;raf=requestAnimationFrame(tick);
-}
-function mk(any){var z=Math.random();return{x:Math.random()*W,y:any?Math.random()*H:-12,z:z,r:.8+z*z*3.2,v:18+z*55,ph:Math.random()*6.28,sw:.4+Math.random()*.8,a:.25+z*.6}}
-function size(){if(!cv)return;var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);var n=Math.min(150,Math.round(W*H/9500));while(fl.length<n)fl.push(mk(true));fl.length=n}
-function tick(ts){
-  if(!cv)return;
-  if(document.hidden||document.body.classList.contains('gv-in-game')){last=0;raf=setTimeout(function(){raf=requestAnimationFrame(tick)},500);return}
-  var dt=last?Math.min(.05,(ts-last)/1000):.016,rgb=document.documentElement.dataset.theme==='light'?'120,134,150':'247,249,251',p=push;last=ts;push=0;
-  cx.clearRect(0,0,W,H);
-  fl.forEach(function(f){
-    f.y+=f.v*dt-p*(.15+f.z*.5);f.x+=Math.sin(ts/1700*f.sw+f.ph)*10*dt*(.5+f.z);
-    if(f.y>H+12||f.y<-40){f.y=f.y<0?H+12:-12;f.x=Math.random()*W}
-    if(f.x>W+12)f.x=-12;else if(f.x<-12)f.x=W+12;
-    cx.fillStyle='rgba('+rgb+','+f.a+')';cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.2832);cx.fill();
-    if(f.r>2.4){cx.fillStyle='rgba('+rgb+','+f.a*.18+')';cx.beginPath();cx.arc(f.x,f.y,f.r*1.9,0,6.2832);cx.fill()}
-  });
-  raf=requestAnimationFrame(tick);
-}
-addEventListener('resize',size);
-addEventListener('scroll',function(){push+=scrollY-ly;ly=scrollY},{passive:true});
-rm.addEventListener('change',function(){if(rm.matches){motion=false;paintMotion();snow()}});
-
-/* boot: use the site's catalog when it is there, the built-in list when not */
-function init(){
-  $('#q').placeholder='Search '+G.length.toLocaleString()+' titles';
-  chips();personal();lib();snow();
-  var q=new URLSearchParams(location.search).get('q');
-  if(q){$('#q').value=S.q=q.slice(0,80);$('#clear').hidden=false;lib()}
-}
-fetch('games.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
-  var l=(Array.isArray(d)?d:d.games).filter(function(g){return !g.hidden&&!g.staging}).map(function(g){return{id:g.id,name:g.name,file:g.file||g.id,cats:g.categories||g.cats||[],rank:g.ranking||g.rank||0,added:g.added||'',img:g.image||g.img||''}});
-  if(l.length)G=l;
-}).catch(function(){}).then(init);
-})();
-</script>
-<script>document.querySelectorAll('[data-nav]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})});</script>
-<script>
-/* If you add assets/polytrack-stage.webp it is laid over the drawn track; until then the drawing shows. */
-(function(){var t=new Image();t.onload=function(){var svg=document.querySelector('.stage-art svg');if(!svg)return;var i=document.createElementNS('http://www.w3.org/2000/svg','image');i.setAttribute('href',t.src);i.setAttribute('x','0');i.setAttribute('y','110');i.setAttribute('width','1000');i.setAttribute('height','430');i.setAttribute('preserveAspectRatio','xMidYMid slice');i.style.filter='grayscale(1) brightness(.82) contrast(1.08)';svg.appendChild(i)};t.src='assets/polytrack-stage.webp'})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><canvas class="snow" aria-hidden="true" width="1924" height="1440"></canvas>
-<script>
-/* Loading screen and game player, accounts, play time per game and the leaderboard (Supabase). Run schema.sql first. */
+/* Loading screen and game player, accounts, play time per game and the leaderboard (Supabase). */
 (function(){
 'use strict';
 var SUPA_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
-var SUPA_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG'; // keep your key
+var SUPA_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG';
 var EMAIL_DOMAIN = 'googleclassroom1234.github.io';
 function gameUrl(folder){return 'Games/'+encodeURIComponent(folder)+'/index.html'}
 var $=function(s,r){return(r||document).querySelector(s)};
@@ -473,21 +321,7 @@ async function profile(){
   if(!rows.length)ol.appendChild(el('li','','Play a game to start your time.'));
   $('.big',m).textContent=fmt(tot)}
 
-async function board(){
-  var m=modal('<h3>Leaderboard</h3><p class="msub">Most play time</p><label>Game<select><option value="">All games</option></select></label><ol class="lb"><li>Loading…</li></ol>'),ol=$('.lb',m),sel=$('select',m);
-  games().slice().sort(function(a,b){return a.name.localeCompare(b.name)}).forEach(function(g){var o=el('option');o.value=g.id;o.textContent=g.name;sel.appendChild(o)});
-  async function load(){
-    ol.replaceChildren(el('li','','Loading…'));
-    if(!sb){ol.replaceChildren(el('li','','The leaderboard turns on once accounts are set up.'));return}
-    var r=await sb.rpc('sz_leaderboard',{p_game:sel.value||null,p_limit:25});ol.replaceChildren();
-    if(r.error||!r.data||!r.data.length){ol.appendChild(el('li','',r.error?'Could not load the leaderboard.':'No times yet. Play to get on it.'));return}
-    r.data.forEach(function(row,i){
-      var li=el('li',row.username===uname?'you':'','<span class="rk"></span><span class="nm"></span><span class="tm"></span>');
-      li.children[0].textContent=i+1;li.children[1].textContent=row.username;li.children[2].textContent=fmt(row.secs);ol.appendChild(li)})}
-  sel.onchange=load;load()}
-
-/* Play time: a row is saved when a game opens and its end time is refreshed every 30 seconds while the tab is
-   visible, so a closed phone tab loses at most 30 seconds. Each row names its game, so time is kept per game. */
+/* Play time tracking */
 var go=null,sess=null,beat=0;
 function startSess(id){
   if(!sb||!user)return;var at=new Date().toISOString(),me={game:id,at:at,row:null};sess=me;
@@ -496,7 +330,7 @@ function startSess(id){
 function pulse(){if(sess&&sess.row&&!document.hidden)sb.from('play_sessions').update({ended_at:new Date().toISOString()}).eq('id',sess.row).then(function(){})}
 function endSess(){clearInterval(beat);pulse();sess=null}
 
-/* The player: a loading screen shows for at least 1.4 seconds, stays until the game page has loaded, then fades out. */
+/* Game player */
 function openGame(folder,name,trackingId){
   if(go)closeGame();
   go=el('div','game-overlay','<div class="game-bar"><button class="btn" type="button" data-b>Back</button><span class="game-title"></span><button class="btn" type="button" data-f>Fullscreen</button></div><div class="game-wrap"><iframe allowfullscreen allow="autoplay; fullscreen *; gamepad *;" title=""></iframe><div class="loader" role="status"><svg class="i spin" aria-hidden="true"><use href="#i-flake"/></svg><p class="ld-label">Now opening</p><p class="ld-name"></p><div class="ld-bar"><span></span></div><p class="ld-note"></p></div></div>');
@@ -518,10 +352,38 @@ document.addEventListener('click',function(e){
   var match=games().filter(function(g){return (g.file||g.id)===folder||g.id===folder})[0];
   openGame(folder,a.title||($('.name',a)||{}).textContent||(match&&match.name)||folder,match?match.id:folder)},true);
 
-/* Sidebar */
+/* Sidebar navigation */
 function paintMe(){var me=$('#me');$('b',me).textContent=user?uname:'Sign in';$('small',me).textContent=user?'Your profile':'Save your play time'}
 $('#me').onclick=function(e){e.preventDefault();user?profile():authModal('in')};
-$('#lb').onclick=function(e){e.preventDefault();board()};
+
+/* ===== NAV LINKS ===== */
+document.querySelectorAll('[data-nav]').forEach(function(a){
+  a.addEventListener('click',function(e){e.preventDefault()});
+});
+
+// Leaderboard → leaderboard.html
+$('#lb').onclick=function(e){
+  e.preventDefault();
+  location.href='leaderboard.html';
+};
+
+// Chat → chat.html
+document.querySelector('a[href="#"] svg use[href="#i-chat"]')?.closest('a')?.addEventListener('click',function(e){
+  e.preventDefault();
+  location.href='chat.html';
+});
+
+// Optional: make other nav items do something useful
+document.querySelectorAll('.nav a').forEach(function(a){
+  var text = (a.textContent||'').trim().toLowerCase();
+  if(text==='home'){
+    a.onclick=function(e){e.preventDefault();location.href='index.html'};
+  }
+  if(text==='games'){
+    a.onclick=function(e){e.preventDefault();document.getElementById('library')?.scrollIntoView({behavior:'smooth'})};
+  }
+});
+
 if(sb)sb.auth.onAuthStateChange(function(ev,s){
   user=s?s.user:null;uname=user?((user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0]):'';paintMe()});
 })();
