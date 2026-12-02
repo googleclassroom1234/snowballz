@@ -324,13 +324,15 @@ async function profile(){
 /* Play time tracking */
 var go=null,sess=null,beat=0;
 function startSess(id){
-  if(!sb||!user)return;var at=new Date().toISOString(),me={game:id,at:at,row:null};sess=me;
+  if(!sb||!user)return;
+  var at=new Date().toISOString(),me={game:id,at:at,row:null};sess=me;
   sb.from('play_sessions').insert({user_id:user.id,game_id:id,started_at:at,ended_at:at}).select('id').single().then(function(r){if(r.data)me.row=r.data.id});
-  beat=setInterval(pulse,30000)}
+  beat=setInterval(pulse,30000);
+}
 function pulse(){if(sess&&sess.row&&!document.hidden)sb.from('play_sessions').update({ended_at:new Date().toISOString()}).eq('id',sess.row).then(function(){})}
 function endSess(){clearInterval(beat);pulse();sess=null}
 
-/* Game player */
+/* Game player + loading screen */
 function openGame(folder,name,trackingId){
   if(go)closeGame();
   go=el('div','game-overlay','<div class="game-bar"><button class="btn" type="button" data-b>Back</button><span class="game-title"></span><button class="btn" type="button" data-f>Fullscreen</button></div><div class="game-wrap"><iframe allowfullscreen allow="autoplay; fullscreen *; gamepad *;" title=""></iframe><div class="loader" role="status"><svg class="i spin" aria-hidden="true"><use href="#i-flake"/></svg><p class="ld-label">Now opening</p><p class="ld-name"></p><div class="ld-bar"><span></span></div><p class="ld-note"></p></div></div>');
@@ -346,46 +348,67 @@ function closeGame(){if(!go)return;endSess();go.remove();go=null;document.body.c
 addEventListener('pagehide',function(){if(sess)pulse()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&go&&!$('.modal'))closeGame()});
 document.addEventListener('click',function(e){
-  var a=e.target.closest('a[href^="Games/"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
-  e.preventDefault();e.stopImmediatePropagation();var pk=$('#pick');if(pk)pk.hidden=true;
+  var a=e.target.closest('a[href^="Games/"]');
+  if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var pk=$('#pick');if(pk)pk.hidden=true;
   var folder=decodeURIComponent((/^Games\/([^\/]+)\//.exec(a.getAttribute('href'))||[0,''])[1]);
   var match=games().filter(function(g){return (g.file||g.id)===folder||g.id===folder})[0];
-  openGame(folder,a.title||($('.name',a)||{}).textContent||(match&&match.name)||folder,match?match.id:folder)},true);
+  openGame(folder,a.title||($('.name',a)||{}).textContent||(match&&match.name)||folder,match?match.id:folder);
+},true);
 
-/* Sidebar navigation */
-function paintMe(){var me=$('#me');$('b',me).textContent=user?uname:'Sign in';$('small',me).textContent=user?'Your profile':'Save your play time'}
+/* Sidebar */
+function paintMe(){
+  var me=$('#me');
+  $('b',me).textContent=user?uname:'Sign in';
+  $('small',me).textContent=user?'Your profile':'Save your play time';
+}
 $('#me').onclick=function(e){e.preventDefault();user?profile():authModal('in')};
 
-/* ===== NAV LINKS ===== */
+/* ===== NAVIGATION ===== */
 document.querySelectorAll('[data-nav]').forEach(function(a){
   a.addEventListener('click',function(e){e.preventDefault()});
 });
 
 // Leaderboard → leaderboard.html
-$('#lb').onclick=function(e){
-  e.preventDefault();
-  location.href='leaderboard.html';
-};
+var lbBtn = document.getElementById('lb');
+if(lbBtn){
+  lbBtn.onclick=function(e){
+    e.preventDefault();
+    location.href='leaderboard.html';
+  };
+}
 
 // Chat → chat.html
-document.querySelector('a[href="#"] svg use[href="#i-chat"]')?.closest('a')?.addEventListener('click',function(e){
-  e.preventDefault();
-  location.href='chat.html';
-});
-
-// Optional: make other nav items do something useful
 document.querySelectorAll('.nav a').forEach(function(a){
-  var text = (a.textContent||'').trim().toLowerCase();
-  if(text==='home'){
-    a.onclick=function(e){e.preventDefault();location.href='index.html'};
+  var label = (a.textContent || '').trim().toLowerCase();
+  if(label === 'chat'){
+    a.onclick=function(e){
+      e.preventDefault();
+      location.href='chat.html';
+    };
   }
-  if(text==='games'){
-    a.onclick=function(e){e.preventDefault();document.getElementById('library')?.scrollIntoView({behavior:'smooth'})};
+  if(label === 'home'){
+    a.onclick=function(e){
+      e.preventDefault();
+      location.href='index.html';
+    };
+  }
+  if(label === 'games'){
+    a.onclick=function(e){
+      e.preventDefault();
+      var lib = document.getElementById('library');
+      if(lib) lib.scrollIntoView({behavior:'smooth'});
+    };
   }
 });
 
+/* Auth state */
 if(sb)sb.auth.onAuthStateChange(function(ev,s){
-  user=s?s.user:null;uname=user?((user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0]):'';paintMe()});
+  user=s?s.user:null;
+  uname=user?((user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0]):'';
+  paintMe();
+});
 })();
 </script>
 
