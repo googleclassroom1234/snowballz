@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en" data-theme="dark"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('sz.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#0a0b0d;--surface:#14161a;--raise:#1f2227;--line:rgba(235,242,250,.09);--line2:rgba(235,242,250,.18);--ink:#f7f9fb;--ink2:#dde3ea;--muted:#bcc4cd;--red:#ff4a5c;--red-fill:#c4122f;--red-hover:#d81d3b;--wash:235,242,250;--shade:10,11,13;--pill:rgba(12,14,18,.5);--pod:rgba(255,255,255,.035);--snow:247,249,251;--side:236px;--pad:clamp(20px,4.2vw,68px);--cols:8;--gap:26px;--out:cubic-bezier(.23,1,.32,1);--stretch:112%}
+:root{color-scheme:dark;--bg:#0a0b0d;--surface:#14161a;--raise:#1f2227;--line:rgba(235,242,250,.09);--line2:rgba(235,242,250,.18);--line-strong:var(--line2);--ink:#f7f9fb;--ink2:#dde3ea;--ink-2:var(--ink2);--muted:#bcc4cd;--red:#ff4a5c;--red-fill:#c4122f;--red-hover:#d81d3b;--wash:235,242,250;--shade:10,11,13;--pill:rgba(12,14,18,.5);--pod:rgba(255,255,255,.035);--snow:247,249,251;--side:236px;--pad:clamp(20px,4.2vw,68px);--cols:8;--gap:26px;--out:cubic-bezier(.23,1,.32,1);--stretch:112%;--display-stretch:112%}
 :root[data-theme=light]{color-scheme:light;--bg:#eceff3;--surface:#fff;--raise:#dfe4ea;--line:rgba(20,20,32,.09);--line2:rgba(20,20,32,.18);--ink:#101317;--ink2:#262b32;--muted:#4b535d;--red:#b3122a;--red-fill:#b3122a;--red-hover:#c41a34;--wash:20,20,40;--shade:236,239,243;--pill:rgba(255,255,255,.72);--pod:rgba(255,255,255,.7);--snow:120,134,150}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:radial-gradient(110% 55% at 50% -12%,rgba(255,255,255,.075),transparent 62%) fixed,var(--bg)}
@@ -88,7 +90,7 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .cell{position:relative;min-width:0}.tile{display:block;border-radius:14px}
 .lift{display:block;border-radius:14px;transition:transform .45s var(--out),box-shadow .3s}
 .art{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.14),transparent 60%),var(--raise)}
-.art i{font:700 clamp(28px,4vw,52px)/1 Archivo,sans-serif;font-stretch:var(--stretch);color:rgba(var(--wash),.4)}
+.art i{font:700 clamp(28px,4vw,52px)/1 Archivo,sans-serif;font-stretch:var(--stretch);color:rgba(var(--wash),.4);font-style:normal}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s}
 .art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:box-shadow .2s}
 .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:10px;font-size:13.5px;font-weight:600;line-height:1.25;color:var(--ink2);transition:color .15s}
@@ -167,10 +169,11 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 @keyframes sz-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .ld-note{min-height:20px;font-size:13px;color:#97a1ac}
 @media(prefers-reduced-motion:reduce){.loader .spin,.ld-bar span{animation:none}.loader{transition:none}}
-.btn-sm{height:36px;padding:0 16px;font-size:14px}
 </style>
 </head>
 <body>
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></symbol>
@@ -192,22 +195,23 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path></symbol>
 </defs></svg>
 
+<!-- Sidebar: every link is a real page. Edit the hrefs to match your files. -->
 <aside class="side">
   <a class="brand" href="index.html" aria-label="Snowballz home"><svg class="i" aria-hidden="true"><use href="#i-flake"></use></svg>snowballz</a>
   <div class="pod"><nav class="nav" aria-label="Main">
-    <a href="#" data-nav="" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"></use></svg><span>Home</span></a>
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-grid"></use></svg><span>Games</span></a>
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg><span>Challenge</span></a>
-    <a href="#" id="lb"><svg class="i" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Leaderboard</span></a>
+    <a href="index.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"></use></svg><span>Home</span></a>
+    <a href="#library"><svg class="i" aria-hidden="true"><use href="#i-grid"></use></svg><span>Games</span></a>
+    <a href="challenge.html"><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg><span>Challenge</span></a>
+    <a href="leaderboard.html"><svg class="i" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Leaderboard</span></a>
   </nav></div>
-  <div class="pod"><nav class="nav" aria-label="Main">
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-chat"></use></svg><span>Chat</span></a>
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-users"></use></svg><span>Friends</span></a>
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-bag"></use></svg><span>Shop</span></a>
+  <div class="pod"><nav class="nav" aria-label="Community">
+    <a href="chat.html"><svg class="i" aria-hidden="true"><use href="#i-chat"></use></svg><span>Chat</span></a>
+    <a href="friends.html"><svg class="i" aria-hidden="true"><use href="#i-users"></use></svg><span>Friends</span></a>
+    <a href="shop.html"><svg class="i" aria-hidden="true"><use href="#i-bag"></use></svg><span>Shop</span></a>
   </nav></div>
-  <div class="pod"><nav class="nav" aria-label="Main">
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-list"></use></svg><span>Requests</span></a>
-    <a href="#" data-nav=""><svg class="i" aria-hidden="true"><use href="#i-gear"></use></svg><span>Settings</span></a>
+  <div class="pod"><nav class="nav" aria-label="More">
+    <a href="requests.html"><svg class="i" aria-hidden="true"><use href="#i-list"></use></svg><span>Requests</span></a>
+    <a href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"></use></svg><span>Settings</span></a>
   </nav></div>
   <div class="side-end pod"><a class="me" id="me" href="#"><span class="me-av"><svg class="i" aria-hidden="true"><use href="#i-user"></use></svg></span><span><b>Sign in</b><small>Save your play time</small></span></a></div>
 </aside>
@@ -230,7 +234,7 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
     <form class="search" id="search-form" role="search" action="">
       <svg class="i" aria-hidden="true"><use href="#i-search"></use></svg>
       <label class="sr" for="q">Search titles</label>
-      <input id="q" name="q" type="search" placeholder="Search 49 titles" autocomplete="off" spellcheck="false" maxlength="80">
+      <input id="q" name="q" type="search" placeholder="Search titles" autocomplete="off" spellcheck="false" maxlength="80">
       <button class="icon-btn" id="clear" type="button" aria-label="Clear search" hidden=""><svg class="i" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="wrap">
@@ -255,18 +259,18 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 
   <div class="content">
     <div id="home">
-      <section class="section" id="new-sec" aria-labelledby="new-h"><div class="head"><h2 id="new-h">New releases</h2></div><div class="row features" id="new"><a class="feature wide in" href="Games/highway-swerve/index.html" title="Highway Swerve"><span class="feature-text"><span class="feature-tag">New</span><span class="feature-name">Highway Swerve</span><span class="feature-meta">Racing · Driving</span></span></a><a class="feature wide in" href="Games/grand-theft-auto-vice-city/index.html" title="Grand Theft Auto Vice City"><span class="feature-text"><span class="feature-tag">New</span><span class="feature-name">Grand Theft Auto Vice City</span><span class="feature-meta">Action</span></span></a></div></section>
-      <section class="section" id="starred-sec" hidden="" aria-labelledby="starred-h"><div class="head"><h2 id="starred-h">Starred</h2><div class="head-end"></div></div><div class="row" id="starred"></div></section>
-      <section class="section" id="popular-sec" aria-labelledby="popular-h"><div class="head"><h2 id="popular-h">Most played this week</h2><div class="head-end"><button type="button" class="arrow" aria-label="Scroll back" disabled=""><svg class="i" aria-hidden="true"><use href="#i-left"></use></svg></button><button type="button" class="arrow" aria-label="Scroll forward"><svg class="i" aria-hidden="true"><use href="#i-right"></use></svg></button></div></div><div class="row" id="popular"><div class="cell"><a class="tile" href="Games/highway-swerve/index.html" title="Highway Swerve"><span class="lift"><span class="art"><i>H</i></span></span><span class="name">Highway Swerve</span></a><button type="button" class="star" data-star="highway-swerve" aria-pressed="false" aria-label="Star Highway Swerve"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/grand-theft-auto-vice-city/index.html" title="Grand Theft Auto Vice City"><span class="lift"><span class="art"><i>G</i></span></span><span class="name">Grand Theft Auto Vice City</span></a><button type="button" class="star" data-star="grand-theft-auto-vice-city" aria-pressed="false" aria-label="Star Grand Theft Auto Vice City"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/traffic-rider/index.html" title="Traffic Rider"><span class="lift"><span class="art"><i>T</i></span></span><span class="name">Traffic Rider</span></a><button type="button" class="star" data-star="traffic-rider" aria-pressed="false" aria-label="Star Traffic Rider"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/fortnite-z/index.html" title="Fortnite Z"><span class="lift"><span class="art"><i>F</i></span></span><span class="name">Fortnite Z</span></a><button type="button" class="star" data-star="fortnite-z" aria-pressed="false" aria-label="Star Fortnite Z"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/indian-truck-simulator/index.html" title="Indian Truck Simulator"><span class="lift"><span class="art"><i>I</i></span></span><span class="name">Indian Truck Simulator</span></a><button type="button" class="star" data-star="indian-truck-simulator" aria-pressed="false" aria-label="Star Indian Truck Simulator"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/escape-road-2/index.html" title="Escape Road 2"><span class="lift"><span class="art"><i>E</i></span></span><span class="name">Escape Road 2</span></a><button type="button" class="star" data-star="escape-road-2" aria-pressed="false" aria-label="Star Escape Road 2"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/rocketleague/index.html" title="Rocket League"><span class="lift"><span class="art"><i>R</i></span></span><span class="name">Rocket League</span></a><button type="button" class="star" data-star="rocketleague" aria-pressed="false" aria-label="Star Rocket League"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/slope/index.html" title="Slope"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Slope</span></a><button type="button" class="star" data-star="slope" aria-pressed="false" aria-label="Star Slope"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/sprinter/index.html" title="Sprinter"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Sprinter</span></a><button type="button" class="star" data-star="sprinter" aria-pressed="false" aria-label="Star Sprinter"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/stack/index.html" title="Stack"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Stack</span></a><button type="button" class="star" data-star="stack" aria-pressed="false" aria-label="Star Stack"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/geometrydash/index.html" title="Geometry Dash"><span class="lift"><span class="art"><i>G</i></span></span><span class="name">Geometry Dash</span></a><button type="button" class="star" data-star="geometrydash" aria-pressed="false" aria-label="Star Geometry Dash"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/snowrider3d/index.html" title="Snow Rider 3D"><span class="lift"><span class="art"><i>S</i><img alt="" loading="lazy" src="thumbs/snowrider3d.webp" data-id="snowrider3d" onerror="szNext(this)"></span></span><span class="name">Snow Rider 3D</span></a><button type="button" class="star" data-star="snowrider3d" aria-pressed="false" aria-label="Star Snow Rider 3D"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/drifthunters/index.html" title="Drift Hunters"><span class="lift"><span class="art"><i>D</i><img alt="" loading="lazy" src="thumbs/drifthunters.webp" data-id="drifthunters" onerror="szNext(this)"></span></span><span class="name">Drift Hunters</span></a><button type="button" class="star" data-star="drifthunters" aria-pressed="false" aria-label="Star Drift Hunters"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/drivemad/index.html" title="Drive Mad"><span class="lift"><span class="art"><i>D</i><img alt="" loading="lazy" src="thumbs/drivemad.webp" data-id="drivemad" onerror="szNext(this)"></span></span><span class="name">Drive Mad</span></a><button type="button" class="star" data-star="drivemad" aria-pressed="false" aria-label="Star Drive Mad"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/stickman-hook/index.html" title="Stickman Hook"><span class="lift"><span class="art"><i>S</i><img alt="" loading="lazy" src="thumbs/stickman-hook.webp" data-id="stickman-hook" onerror="szNext(this)"></span></span><span class="name">Stickman Hook</span></a><button type="button" class="star" data-star="stickman-hook" aria-pressed="false" aria-label="Star Stickman Hook"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/blackjack/index.html" title="Blackjack"><span class="lift"><span class="art"><i>B</i><img alt="" loading="lazy" src="thumbs/blackjack.webp" data-id="blackjack" onerror="szNext(this)"></span></span><span class="name">Blackjack</span></a><button type="button" class="star" data-star="blackjack" aria-pressed="false" aria-label="Star Blackjack"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div></div></section>
+      <section class="section" id="new-sec" hidden aria-labelledby="new-h"><div class="head"><h2 id="new-h">New releases</h2></div><div class="row features" id="new"></div></section>
+      <section class="section" id="starred-sec" hidden aria-labelledby="starred-h"><div class="head"><h2 id="starred-h">Starred</h2></div><div class="row" id="starred"></div></section>
+      <section class="section" id="popular-sec" aria-labelledby="popular-h"><div class="head"><h2 id="popular-h">Popular</h2><div class="head-end"><button type="button" class="arrow" id="prev" aria-label="Scroll back" disabled><svg class="i" aria-hidden="true"><use href="#i-left"></use></svg></button><button type="button" class="arrow" id="next" aria-label="Scroll forward"><svg class="i" aria-hidden="true"><use href="#i-right"></use></svg></button></div></div><div class="row" id="popular"></div></section>
     </div>
     <section class="section" id="library" aria-labelledby="lib-h">
-      <div class="head"><h2 id="lib-h">All titles</h2><span class="count" id="lib-count">49</span>
+      <div class="head"><h2 id="lib-h">All titles</h2><span class="count" id="lib-count">0</span>
         <div class="head-end"><div class="sort" id="sort" role="group" aria-label="Sort"><button type="button" data-sort="popular" aria-pressed="true">Popular</button><button type="button" data-sort="new" aria-pressed="false">Newest</button><button type="button" data-sort="az" aria-pressed="false">A–Z</button></div></div></div>
       <p class="sr" id="lib-status" role="status"></p>
-      <div class="lib-tools" id="lib-tools"><div class="chips-wrap"><div class="chips" id="chips" role="group" aria-label="Category"><button type="button" class="chip" data-cat="All" aria-pressed="true">All</button><button type="button" class="chip" data-cat="Action" aria-pressed="false">Action</button><button type="button" class="chip" data-cat="Arcade" aria-pressed="false">Arcade</button><button type="button" class="chip" data-cat="Driving" aria-pressed="false">Driving</button><button type="button" class="chip" data-cat="Horror" aria-pressed="false">Horror</button><button type="button" class="chip" data-cat="Multiplayer" aria-pressed="false">Multiplayer</button><button type="button" class="chip" data-cat="Platformer" aria-pressed="false">Platformer</button><button type="button" class="chip" data-cat="Puzzle" aria-pressed="false">Puzzle</button><button type="button" class="chip" data-cat="Racing" aria-pressed="false">Racing</button><button type="button" class="chip" data-cat="Rhythm" aria-pressed="false">Rhythm</button><button type="button" class="chip" data-cat="Sandbox" aria-pressed="false">Sandbox</button><button type="button" class="chip" data-cat="Shooter" aria-pressed="false">Shooter</button><button type="button" class="chip" data-cat="Simulation" aria-pressed="false">Simulation</button><button type="button" class="chip" data-cat="Skill" aria-pressed="false">Skill</button><button type="button" class="chip" data-cat="Sports" aria-pressed="false">Sports</button><button type="button" class="chip" data-cat="Strategy" aria-pressed="false">Strategy</button></div></div></div>
-      <div class="grid" id="grid"><div class="cell"><a class="tile" href="Games/highway-swerve/index.html" title="Highway Swerve"><span class="lift"><span class="art"><i>H</i></span></span><span class="name">Highway Swerve</span></a><button type="button" class="star" data-star="highway-swerve" aria-pressed="false" aria-label="Star Highway Swerve"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/grand-theft-auto-vice-city/index.html" title="Grand Theft Auto Vice City"><span class="lift"><span class="art"><i>G</i></span></span><span class="name">Grand Theft Auto Vice City</span></a><button type="button" class="star" data-star="grand-theft-auto-vice-city" aria-pressed="false" aria-label="Star Grand Theft Auto Vice City"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/traffic-rider/index.html" title="Traffic Rider"><span class="lift"><span class="art"><i>T</i></span></span><span class="name">Traffic Rider</span></a><button type="button" class="star" data-star="traffic-rider" aria-pressed="false" aria-label="Star Traffic Rider"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/fortnite-z/index.html" title="Fortnite Z"><span class="lift"><span class="art"><i>F</i></span></span><span class="name">Fortnite Z</span></a><button type="button" class="star" data-star="fortnite-z" aria-pressed="false" aria-label="Star Fortnite Z"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/indian-truck-simulator/index.html" title="Indian Truck Simulator"><span class="lift"><span class="art"><i>I</i></span></span><span class="name">Indian Truck Simulator</span></a><button type="button" class="star" data-star="indian-truck-simulator" aria-pressed="false" aria-label="Star Indian Truck Simulator"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/escape-road-2/index.html" title="Escape Road 2"><span class="lift"><span class="art"><i>E</i></span></span><span class="name">Escape Road 2</span></a><button type="button" class="star" data-star="escape-road-2" aria-pressed="false" aria-label="Star Escape Road 2"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/rocketleague/index.html" title="Rocket League"><span class="lift"><span class="art"><i>R</i></span></span><span class="name">Rocket League</span></a><button type="button" class="star" data-star="rocketleague" aria-pressed="false" aria-label="Star Rocket League"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/slope/index.html" title="Slope"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Slope</span></a><button type="button" class="star" data-star="slope" aria-pressed="false" aria-label="Star Slope"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/sprinter/index.html" title="Sprinter"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Sprinter</span></a><button type="button" class="star" data-star="sprinter" aria-pressed="false" aria-label="Star Sprinter"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/stack/index.html" title="Stack"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Stack</span></a><button type="button" class="star" data-star="stack" aria-pressed="false" aria-label="Star Stack"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/geometrydash/index.html" title="Geometry Dash"><span class="lift"><span class="art"><i>G</i></span></span><span class="name">Geometry Dash</span></a><button type="button" class="star" data-star="geometrydash" aria-pressed="false" aria-label="Star Geometry Dash"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/snowrider3d/index.html" title="Snow Rider 3D"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Snow Rider 3D</span></a><button type="button" class="star" data-star="snowrider3d" aria-pressed="false" aria-label="Star Snow Rider 3D"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/drifthunters/index.html" title="Drift Hunters"><span class="lift"><span class="art"><i>D</i></span></span><span class="name">Drift Hunters</span></a><button type="button" class="star" data-star="drifthunters" aria-pressed="false" aria-label="Star Drift Hunters"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/drivemad/index.html" title="Drive Mad"><span class="lift"><span class="art"><i>D</i></span></span><span class="name">Drive Mad</span></a><button type="button" class="star" data-star="drivemad" aria-pressed="false" aria-label="Star Drive Mad"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/stickman-hook/index.html" title="Stickman Hook"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Stickman Hook</span></a><button type="button" class="star" data-star="stickman-hook" aria-pressed="false" aria-label="Star Stickman Hook"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/blackjack/index.html" title="Blackjack"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">Blackjack</span></a><button type="button" class="star" data-star="blackjack" aria-pressed="false" aria-label="Star Blackjack"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/escape-road/index.html" title="Escape Road"><span class="lift"><span class="art"><i>E</i></span></span><span class="name">Escape Road</span></a><button type="button" class="star" data-star="escape-road" aria-pressed="false" aria-label="Star Escape Road"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/amazing-rope-police/index.html" title="Amazing Rope Police"><span class="lift"><span class="art"><i>A</i></span></span><span class="name">Amazing Rope Police</span></a><button type="button" class="star" data-star="amazing-rope-police" aria-pressed="false" aria-label="Star Amazing Rope Police"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/drift-boss/index.html" title="Drift Boss"><span class="lift"><span class="art"><i>D</i></span></span><span class="name">Drift Boss</span></a><button type="button" class="star" data-star="drift-boss" aria-pressed="false" aria-label="Star Drift Boss"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/happywheels/index.html" title="Happy Wheels"><span class="lift"><span class="art"><i>H</i></span></span><span class="name">Happy Wheels</span></a><button type="button" class="star" data-star="happywheels" aria-pressed="false" aria-label="Star Happy Wheels"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/retro-bowl/index.html" title="Retro Bowl"><span class="lift"><span class="art"><i>R</i></span></span><span class="name">Retro Bowl</span></a><button type="button" class="star" data-star="retro-bowl" aria-pressed="false" aria-label="Star Retro Bowl"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/cluster-rush/index.html" title="Cluster Rush"><span class="lift"><span class="art"><i>C</i></span></span><span class="name">Cluster Rush</span></a><button type="button" class="star" data-star="cluster-rush" aria-pressed="false" aria-label="Star Cluster Rush"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/bitlife/index.html" title="BitLife"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">BitLife</span></a><button type="button" class="star" data-star="bitlife" aria-pressed="false" aria-label="Star BitLife"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/aquapark-slides/index.html" title="Aquapark Slides"><span class="lift"><span class="art"><i>A</i></span></span><span class="name">Aquapark Slides</span></a><button type="button" class="star" data-star="aquapark-slides" aria-pressed="false" aria-label="Star Aquapark Slides"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/paperio/index.html" title="Paper.io"><span class="lift"><span class="art"><i>P</i></span></span><span class="name">Paper.io</span></a><button type="button" class="star" data-star="paperio" aria-pressed="false" aria-label="Star Paper.io"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/brotato/index.html" title="Brotato"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">Brotato</span></a><button type="button" class="star" data-star="brotato" aria-pressed="false" aria-label="Star Brotato"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/bottle-flip-3d/index.html" title="Bottle Flip 3D"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">Bottle Flip 3D</span></a><button type="button" class="star" data-star="bottle-flip-3d" aria-pressed="false" aria-label="Star Bottle Flip 3D"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/going-balls/index.html" title="Going Balls"><span class="lift"><span class="art"><i>G</i></span></span><span class="name">Going Balls</span></a><button type="button" class="star" data-star="going-balls" aria-pressed="false" aria-label="Star Going Balls"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/basketball-stars/index.html" title="Basketball Stars"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">Basketball Stars</span></a><button type="button" class="star" data-star="basketball-stars" aria-pressed="false" aria-label="Star Basketball Stars"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/motox3m/index.html" title="Moto X3M"><span class="lift"><span class="art"><i>M</i></span></span><span class="name">Moto X3M</span></a><button type="button" class="star" data-star="motox3m" aria-pressed="false" aria-label="Star Moto X3M"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/timeshooter1/index.html" title="Time Shooter"><span class="lift"><span class="art"><i>T</i></span></span><span class="name">Time Shooter</span></a><button type="button" class="star" data-star="timeshooter1" aria-pressed="false" aria-label="Star Time Shooter"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/minecraft/index.html" title="Minecraft"><span class="lift"><span class="art"><i>M</i></span></span><span class="name">Minecraft</span></a><button type="button" class="star" data-star="minecraft" aria-pressed="false" aria-label="Star Minecraft"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/slime-rancher/index.html" title="Slime Rancher"><span class="lift"><span class="art"><i>S</i></span></span><span class="name">Slime Rancher</span></a><button type="button" class="star" data-star="slime-rancher" aria-pressed="false" aria-label="Star Slime Rancher"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/retrobowlcollege/index.html" title="Retro Bowl College"><span class="lift"><span class="art"><i>R</i></span></span><span class="name">Retro Bowl College</span></a><button type="button" class="star" data-star="retrobowlcollege" aria-pressed="false" aria-label="Star Retro Bowl College"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/bit-planes/index.html" title="Bit Planes"><span class="lift"><span class="art"><i>B</i></span></span><span class="name">Bit Planes</span></a><button type="button" class="star" data-star="bit-planes" aria-pressed="false" aria-label="Star Bit Planes"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/motox3m-spooky/index.html" title="Moto X3M Spooky Land"><span class="lift"><span class="art"><i>M</i><img alt="" loading="lazy" src="thumbs/motox3m-spooky.webp" data-id="motox3m-spooky" onerror="szNext(this)"></span></span><span class="name">Moto X3M Spooky Land</span></a><button type="button" class="star" data-star="motox3m-spooky" aria-pressed="false" aria-label="Star Moto X3M Spooky Land"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/stickmangolf/index.html" title="Stickman Golf"><span class="lift"><span class="art"><i>S</i><img alt="" loading="lazy" src="thumbs/stickmangolf.webp" data-id="stickmangolf" onerror="szNext(this)"></span></span><span class="name">Stickman Golf</span></a><button type="button" class="star" data-star="stickmangolf" aria-pressed="false" aria-label="Star Stickman Golf"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/subway-surfers/index.html" title="Subway Surfers"><span class="lift"><span class="art"><i>S</i><img alt="" loading="lazy" src="thumbs/subway-surfers.webp" data-id="subway-surfers" onerror="szNext(this)"></span></span><span class="name">Subway Surfers</span></a><button type="button" class="star" data-star="subway-surfers" aria-pressed="false" aria-label="Star Subway Surfers"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/crossyroad/index.html" title="Crossy Road"><span class="lift"><span class="art"><i>C</i><img alt="" loading="lazy" src="thumbs/crossyroad.webp" data-id="crossyroad" onerror="szNext(this)"></span></span><span class="name">Crossy Road</span></a><button type="button" class="star" data-star="crossyroad" aria-pressed="false" aria-label="Star Crossy Road"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/ice-dodo/index.html" title="Ice Dodo"><span class="lift"><span class="art"><i>I</i><img alt="" loading="lazy" src="thumbs/ice-dodo.webp" data-id="ice-dodo" onerror="szNext(this)"></span></span><span class="name">Ice Dodo</span></a><button type="button" class="star" data-star="ice-dodo" aria-pressed="false" aria-label="Star Ice Dodo"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/football-bros/index.html" title="Football Bros"><span class="lift"><span class="art"><i>F</i><img alt="" loading="lazy" src="thumbs/football-bros.webp" data-id="football-bros" onerror="szNext(this)"></span></span><span class="name">Football Bros</span></a><button type="button" class="star" data-star="football-bros" aria-pressed="false" aria-label="Star Football Bros"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/slope2/index.html" title="Slope 2"><span class="lift"><span class="art"><i>S</i><img alt="" loading="lazy" src="thumbs/slope2.webp" data-id="slope2" onerror="szNext(this)"></span></span><span class="name">Slope 2</span></a><button type="button" class="star" data-star="slope2" aria-pressed="false" aria-label="Star Slope 2"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/basket-bros/index.html" title="Basket Bros"><span class="lift"><span class="art"><i>B</i><img alt="" loading="lazy" src="thumbs/basket-bros.webp" data-id="basket-bros" onerror="szNext(this)"></span></span><span class="name">Basket Bros</span></a><button type="button" class="star" data-star="basket-bros" aria-pressed="false" aria-label="Star Basket Bros"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/2048/index.html" title="2048"><span class="lift"><span class="art"><i>2</i><img alt="" loading="lazy" src="thumbs/2048.webp" data-id="2048" onerror="szNext(this)"></span></span><span class="name">2048</span></a><button type="button" class="star" data-star="2048" aria-pressed="false" aria-label="Star 2048"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/angry-sharks/index.html" title="Angry Sharks"><span class="lift"><span class="art"><i>A</i><img alt="" loading="lazy" src="thumbs/angry-sharks.webp" data-id="angry-sharks" onerror="szNext(this)"></span></span><span class="name">Angry Sharks</span></a><button type="button" class="star" data-star="angry-sharks" aria-pressed="false" aria-label="Star Angry Sharks"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/wordle/index.html" title="Wordle"><span class="lift"><span class="art"><i>W</i><img alt="" loading="lazy" src="thumbs/wordle.webp" data-id="wordle" onerror="szNext(this)"></span></span><span class="name">Wordle</span></a><button type="button" class="star" data-star="wordle" aria-pressed="false" aria-label="Star Wordle"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/backrooms/index.html" title="The Backrooms"><span class="lift"><span class="art"><i>T</i><img alt="" loading="lazy" src="thumbs/backrooms.webp" data-id="backrooms" onerror="szNext(this)"></span></span><span class="name">The Backrooms</span></a><button type="button" class="star" data-star="backrooms" aria-pressed="false" aria-label="Star The Backrooms"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div><div class="cell"><a class="tile" href="Games/big-neon-tower/index.html" title="Big Neon Tower"><span class="lift"><span class="art"><i>B</i><img alt="" loading="lazy" src="thumbs/big-neon-tower.webp" data-id="big-neon-tower" onerror="szNext(this)"></span></span><span class="name">Big Neon Tower</span></a><button type="button" class="star" data-star="big-neon-tower" aria-pressed="false" aria-label="Star Big Neon Tower"><svg class="i" aria-hidden="true"><use href="#i-star"></use></svg></button></div></div>
-      <div class="empty" id="empty" hidden=""><b>No titles match that</b>Check the spelling, or try part of the name. Still missing? <a href="/requests/">Request it</a>.</div>
-      <div class="more-wrap"><button class="btn" id="more" type="button">Show more</button></div>
+      <div class="lib-tools" id="lib-tools"><div class="chips-wrap"><div class="chips" id="chips" role="group" aria-label="Category"></div></div></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><b>No titles match that</b>Check the spelling, or try part of the name. Still missing? <a href="requests.html">Request it</a>.</div>
+      <div class="more-wrap"><button class="btn" id="more" type="button" hidden>Show more</button></div>
     </section>
   </div>
 
@@ -278,8 +282,169 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
   </div></footer>
 </main>
 
+<!-- Catalog (games.json), rendering, search, sort, stars, theme, snow -->
 <script>
-/* Loading screen and game player, accounts, play time per game and the leaderboard (Supabase). */
+(function(){
+'use strict';
+var $=function(s,r){return(r||document).querySelector(s)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function gameUrl(folder){return 'Games/'+encodeURIComponent(folder)+'/index.html'}
+var PAGE=24, all=[], state={q:'',cat:'All',sort:'popular',shown:PAGE}, stars=[];
+try{stars=JSON.parse(store('sz.stars')||'[]')||[]}catch(e){stars=[]}
+
+window.szCatalog=function(){return all};
+
+/* Thumbnails: the json image first, then local thumbs/, else the letter tile stays. */
+function cands(g){var a=[];if(g.image)a.push(g.image);a.push('thumbs/'+g.id+'.webp','thumbs/'+g.id+'.png','thumbs/'+g.id+'.jpg');return a}
+window.szNext=function(i){i._n=(i._n||0)+1;if(i._c&&i._n<i._c.length)i.src=i._c[i._n];else i.remove()};
+function mkImg(g,cls){var i=new Image();i.alt='';i.loading='lazy';i.decoding='async';if(cls)i.className=cls;i._c=cands(g);i._n=0;i.onerror=function(){window.szNext(i)};i.src=i._c[0];return i}
+
+function artOf(g){var a=el('span','art','<i></i>');$('i',a).textContent=(g.name.trim()[0]||'?').toUpperCase();a.appendChild(mkImg(g));return a}
+function cell(g){
+  var c=el('div','cell'),a=el('a','tile'),lift=el('span','lift'),nm=el('span','name');
+  a.href=gameUrl(g.file||g.id);a.title=g.name;nm.textContent=g.name;
+  lift.appendChild(artOf(g));a.append(lift,nm);
+  var s=el('button','star','<svg class="i" aria-hidden="true"><use href="#i-star"/></svg>');
+  s.type='button';s.dataset.star=g.id;s.setAttribute('aria-label','Star '+g.name);s.setAttribute('aria-pressed',stars.indexOf(g.id)>-1?'true':'false');
+  c.append(a,s);return c}
+function feature(g){
+  var a=el('a','feature'),t=el('span','feature-text','<span class="feature-tag">New</span><span class="feature-name"></span><span class="feature-meta"></span>');
+  a.href=gameUrl(g.file||g.id);a.title=g.name;
+  a.appendChild(mkImg(g,'feature-bg'));a.appendChild(mkImg(g,'feature-art'));
+  $('.feature-name',t).textContent=g.name;$('.feature-meta',t).textContent=(g.categories||[]).join(' · ');
+  a.appendChild(t);return a}
+
+/* Derived lists */
+function byPopular(a,b){return (a.ranking||9999)-(b.ranking||9999)}
+function stamp(g){return g.added?Date.parse(g.added)||0:0}
+function filtered(){
+  var q=state.q.trim().toLowerCase(),l=all.filter(function(g){
+    return (state.cat==='All'||(g.categories||[]).indexOf(state.cat)>-1)&&(!q||g.name.toLowerCase().indexOf(q)>-1)});
+  if(state.sort==='az')l.sort(function(a,b){return a.name.localeCompare(b.name)});
+  else if(state.sort==='new')l.sort(function(a,b){return stamp(b)-stamp(a)||(b.ranking||0)-(a.ranking||0)});
+  else l.sort(byPopular);
+  return l}
+
+function paintLibrary(){
+  var l=filtered(),grid=$('#grid');grid.replaceChildren();
+  l.slice(0,state.shown).forEach(function(g){grid.appendChild(cell(g))});
+  $('#lib-count').textContent=l.length;
+  $('#empty').hidden=l.length>0;$('#more').hidden=state.shown>=l.length;
+  $('#lib-status').textContent=l.length+' titles';
+  $('#home').hidden=!!state.q.trim()||state.cat!=='All';
+  $('#clear').hidden=!state.q}
+function paintHome(){
+  var pop=$('#popular');pop.replaceChildren();
+  all.slice().sort(byPopular).slice(0,16).forEach(function(g){pop.appendChild(cell(g))});
+  var fresh=all.filter(function(g){return g.added}).sort(function(a,b){return stamp(b)-stamp(a)}).slice(0,6),nw=$('#new');nw.replaceChildren();
+  fresh.forEach(function(g){nw.appendChild(feature(g))});$('#new-sec').hidden=!fresh.length;
+  paintStarred();arrows()}
+function paintStarred(){
+  var row=$('#starred');row.replaceChildren();
+  var l=stars.map(function(id){return all.filter(function(g){return g.id===id})[0]}).filter(Boolean);
+  l.forEach(function(g){row.appendChild(cell(g))});$('#starred-sec').hidden=!l.length}
+function paintChips(){
+  var set={};all.forEach(function(g){(g.categories||[]).forEach(function(c){set[c]=1})});
+  var cats=['All'].concat(Object.keys(set).sort()),box=$('#chips');box.replaceChildren();
+  cats.forEach(function(c){var b=el('button','chip');b.type='button';b.textContent=c;b.dataset.cat=c;b.setAttribute('aria-pressed',c===state.cat?'true':'false');box.appendChild(b)})}
+
+/* Stars */
+function syncStars(){
+  document.querySelectorAll('[data-star]').forEach(function(b){b.setAttribute('aria-pressed',stars.indexOf(b.dataset.star)>-1?'true':'false')});}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-star]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var id=b.dataset.star,i=stars.indexOf(id);
+  if(i>-1)stars.splice(i,1);else stars.push(id);
+  store('sz.stars',JSON.stringify(stars));syncStars();paintStarred()});
+
+/* Controls */
+$('#chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  state.cat=b.dataset.cat;state.shown=PAGE;
+  document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});paintLibrary()});
+$('#sort').addEventListener('click',function(e){
+  var b=e.target.closest('[data-sort]');if(!b)return;
+  state.sort=b.dataset.sort;state.shown=PAGE;
+  document.querySelectorAll('#sort button').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});paintLibrary()});
+$('#more').onclick=function(){state.shown+=PAGE;paintLibrary()};
+$('#q').addEventListener('input',function(e){state.q=e.target.value;state.shown=PAGE;paintLibrary()});
+$('#search-form').addEventListener('submit',function(e){e.preventDefault()});
+$('#clear').onclick=function(){$('#q').value='';state.q='';state.shown=PAGE;paintLibrary();$('#q').focus()};
+
+/* Row arrows */
+function arrows(){var r=$('#popular');$('#prev').disabled=r.scrollLeft<4;$('#next').disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4}
+$('#prev').onclick=function(){var r=$('#popular');r.scrollBy({left:-r.clientWidth*.9,behavior:'smooth'})};
+$('#next').onclick=function(){var r=$('#popular');r.scrollBy({left:r.clientWidth*.9,behavior:'smooth'})};
+$('#popular').addEventListener('scroll',arrows,{passive:true});addEventListener('resize',arrows);
+
+/* Surprise me */
+var pick=$('#pick'),sBtn=$('#surprise');
+function roll(){
+  if(!all.length)return;
+  var g=all[Math.floor(Math.random()*all.length)];
+  pick.replaceChildren();
+  var art=artOf(g),info=el('div','','<div class="pick-name"></div><div class="pick-cat"></div>');
+  $('.pick-name',info).textContent=g.name;$('.pick-cat',info).textContent=(g.categories||[]).join(' · ');
+  var act=el('div','pick-actions'),play=el('a','btn btn-red btn-sm','<svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play'),again=el('button','btn btn-sm','Another');
+  play.href=gameUrl(g.file||g.id);play.title=g.name;again.type='button';again.onclick=function(e){e.stopPropagation();roll()};
+  act.append(play,again);pick.append(art,info,act)}
+sBtn.onclick=function(e){e.stopPropagation();var open=pick.hidden;pick.hidden=!open;sBtn.setAttribute('aria-expanded',String(open));if(open)roll()};
+document.addEventListener('click',function(e){if(!e.target.closest('.wrap')){pick.hidden=true;sBtn.setAttribute('aria-expanded','false')}});
+
+/* ===== Snow (white particles) ===== */
+var cv=$('#snow'),cx=cv.getContext('2d'),flakes=[],W=0,H=0,dpr=1,col='247,249,251',raf=0;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var motionOn=!reduce&&store('sz.motion')!=='off';
+function readCol(){col=(getComputedStyle(document.documentElement).getPropertyValue('--snow')||'247,249,251').trim()}
+/* Each flake owns a lane (evenly spaced across the full width) and sways around it,
+   so the snow can never pile up on one side. Lanes are shuffled so sizes mix. */
+function mk(hx,init){var r=.7+Math.pow(Math.random(),2)*2.6;return{hx:hx,x:hx,y:init?Math.random()*H:-10-Math.random()*40,r:r,v:.3+r*.3,s:Math.random()*6.28,d:.3+Math.random()*.7,amp:14+Math.random()*34}}
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  var n=Math.max(120,Math.min(420,Math.round(W*H/5200))),lanes=[],i,j,t;
+  for(i=0;i<n;i++)lanes.push(i);
+  for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=lanes[i];lanes[i]=lanes[j];lanes[j]=t}
+  flakes=lanes.map(function(l){return mk((l+Math.random())/n*W,true)})}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  for(var i=0;i<flakes.length;i++){
+    var f=flakes[i];f.y+=f.v;f.s+=.012*f.d;f.x=f.hx+Math.sin(f.s)*f.amp;
+    if(f.y>H+10){f.y=-10;f.s=Math.random()*6.28}
+    cx.beginPath();cx.fillStyle='rgba('+col+','+(.4+f.r/3.3*.5).toFixed(2)+')';cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
+  raf=requestAnimationFrame(frame)}
+function snowStart(){if(!raf&&motionOn&&!document.hidden){cv.hidden=false;raf=requestAnimationFrame(frame)}}
+function snowStop(){cancelAnimationFrame(raf);raf=0}
+function setMotion(on){motionOn=on;$('#motion').setAttribute('aria-checked',String(on));store('sz.motion',on?'on':'off');if(on)snowStart();else{snowStop();cx.clearRect(0,0,W,H)}}
+$('#motion').onclick=function(){setMotion(!motionOn)};
+document.addEventListener('visibilitychange',function(){document.hidden?snowStop():snowStart()});
+addEventListener('resize',resize);
+readCol();resize();$('#motion').setAttribute('aria-checked',String(motionOn));if(motionOn)snowStart();
+
+/* Theme */
+$('#theme').onclick=function(){
+  var r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';
+  r.dataset.theme=t;store('sz.theme',t);readCol()};
+
+/* Same-page link to the library */
+document.querySelector('a[href="#library"]').addEventListener('click',function(e){
+  e.preventDefault();$('#library').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+
+/* Load games.json */
+fetch('games.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  var seen={};
+  all=(d.games||d||[]).filter(function(g){if(!g||!g.id||!g.name)return false;var k=String(g.id).toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+  $('#q').placeholder='Search '+all.length+' titles';
+  paintChips();paintHome();paintLibrary();syncStars()
+}).catch(function(){
+  $('#grid').replaceChildren(el('p','empty','<b>Could not load games.json</b>Make sure it sits next to this page, then refresh.'));
+  $('#popular-sec').hidden=true});
+})();
+</script>
+
+<!-- Loading screen, game player, accounts, play time and leaderboard (Supabase) -->
+<script>
 (function(){
 'use strict';
 var SUPA_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
@@ -357,51 +522,13 @@ document.addEventListener('click',function(e){
   openGame(folder,a.title||($('.name',a)||{}).textContent||(match&&match.name)||folder,match?match.id:folder);
 },true);
 
-/* Sidebar */
+/* Sidebar account button */
 function paintMe(){
   var me=$('#me');
   $('b',me).textContent=user?uname:'Sign in';
   $('small',me).textContent=user?'Your profile':'Save your play time';
 }
 $('#me').onclick=function(e){e.preventDefault();user?profile():authModal('in')};
-
-/* ===== NAVIGATION ===== */
-document.querySelectorAll('[data-nav]').forEach(function(a){
-  a.addEventListener('click',function(e){e.preventDefault()});
-});
-
-// Leaderboard → leaderboard.html
-var lbBtn = document.getElementById('lb');
-if(lbBtn){
-  lbBtn.onclick=function(e){
-    e.preventDefault();
-    location.href='leaderboard.html';
-  };
-}
-
-// Chat → chat.html
-document.querySelectorAll('.nav a').forEach(function(a){
-  var label = (a.textContent || '').trim().toLowerCase();
-  if(label === 'chat'){
-    a.onclick=function(e){
-      e.preventDefault();
-      location.href='chat.html';
-    };
-  }
-  if(label === 'home'){
-    a.onclick=function(e){
-      e.preventDefault();
-      location.href='index.html';
-    };
-  }
-  if(label === 'games'){
-    a.onclick=function(e){
-      e.preventDefault();
-      var lib = document.getElementById('library');
-      if(lib) lib.scrollIntoView({behavior:'smooth'});
-    };
-  }
-});
 
 /* Auth state */
 if(sb)sb.auth.onAuthStateChange(function(ev,s){
