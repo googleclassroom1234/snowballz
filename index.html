@@ -488,17 +488,18 @@ async function profile(){
 
 /* Play time tracking */
 
+
 /* Play time tracking */
 var go = null, sess = null, beat = 0;
 
 async function startSess(id) {
+  console.log('[Snowballz Playtime] startSess called:', id);
+
   if (!sb) {
     console.error('[Snowballz Playtime] Supabase is unavailable.');
     return;
   }
 
-  // Get the current login session instead of relying on
-  // the auth event having already finished.
   var auth = await sb.auth.getSession();
 
   if (auth.error) {
@@ -549,8 +550,6 @@ async function startSess(id) {
 
   console.log('[Snowballz Playtime] Session started:', id, s.row);
 
-  // If the player closed the game while the insert
-  // was still running, save the final time now.
   if (s.closed) {
     await saveSession(s);
     return;
