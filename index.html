@@ -487,15 +487,114 @@ async function profile(){
   $('.big',m).textContent=fmt(tot)}
 
 /* Play time tracking */
-var go=null,sess=null,beat=0;
-function startSess(id){
-  if(!sb||!user)return;
-  var at=new Date().toISOString(),me={game:id,at:at,row:null};sess=me;
-  sb.from('play_sessions').insert({user_id:user.id,game_id:id,started_at:at,ended_at:at}).select('id').single().then(function(r){if(r.data)me.row=r.data.id});
-  beat=setInterval(pulse,30000);
+
+/* Play time tracking */
+var go = null, sess = null, beat = 0;
+
+async function startSess(id) {
+  if (!sb) {
+    console.error('[Snowballz Playtime] Supabase is unavailable.');
+    return;
+  }
+
+  // Get the current login session instead of relying on
+  // the auth event having already finished.
+  var auth = await sb.auth.getSession();
+
+  if (auth.error) {
+    console.error('[Snowballz Playtime] Could not get session:', auth.error);
+    return;
+  }
+
+  var current = auth.data.session;
+
+  if (!current || !current.user) {
+    console.warn('[Snowballz Playtime] User is not signed in.');
+    return;
+  }
+
+  user = current.user;
+  uname = (user.user_metadata && user.user_metadata.username) ||
+          (user.email || '').split('@')[0];
+
+  paintMe();
+
+  var s = {
+    game: id,
+    row: null,
+    closed: false
+  };
+
+  sess = s;
+
+  var at = new Date().toISOString();
+
+  var result = await sb.from('play_sessions')
+    .insert({
+      user_id: user.id,
+      game_id: id,
+      started_at: at,
+      ended_at: at
+    })
+    .select('id')
+    .single();
+
+  if (result.error) {
+    console.error('[Snowballz Playtime] Insert failed:', result.error);
+    if (sess === s) sess = null;
+    return;
+  }
+
+  s.row = result.data.id;
+
+  console.log('[Snowballz Playtime] Session started:', id, s.row);
+
+  // If the player closed the game while the insert
+  // was still running, save the final time now.
+  if (s.closed) {
+    await saveSession(s);
+    return;
+  }
+
+  beat = setInterval(function () {
+    saveSession(s);
+  }, 30000);
 }
-function pulse(){if(sess&&sess.row&&!document.hidden)sb.from('play_sessions').update({ended_at:new Date().toISOString()}).eq('id',sess.row).then(function(){})}
-function endSess(){clearInterval(beat);pulse();sess=null}
+
+async function saveSession(s) {
+  if (!s || !s.row) return;
+
+  var result = await sb.from('play_sessions')
+    .update({ ended_at: new Date().toISOString() })
+    .eq('id', s.row);
+
+  if (result.error) {
+    console.error('[Snowballz Playtime] Update failed:', result.error);
+  } else {
+    console.log('[Snowballz Playtime] Playtime updated:', s.game);
+  }
+}
+
+function pulse() {
+  return saveSession(sess);
+}
+
+function endSess() {
+  clearInterval(beat);
+  beat = 0;
+
+  var s = sess;
+  sess = null;
+
+  if (!s) return;
+
+  s.closed = true;
+
+  if (s.row) {
+    saveSession(s);
+  }
+}
+
 
 /* Game player + loading screen */
 function openGame(folder,name,trackingId){
