@@ -127,6 +127,7 @@
     {"id":"terraria","name":"Terraria","file":"Terraria","image":"","ranking":126,"categories":["Sandbox"]},
     {"id":"tiny-fishing","name":"Tiny Fishing","file":"Tiny-Fishing","image":"","ranking":127,"categories":["Simulation"]},
     {"id":"tomb-of-the-mask","name":"Tomb of the Mask","file":"Tomb-Of-The-Mask","image":"","ranking":128,"categories":["Arcade"]},
-    {"id":"highway-swerve","name":"Highway Swerve","file":"Highway-Swerve","image":"thumbs/highway-swerve.png","ranking":129,"categories":["Racing","Driving"],"added":"2026-11-24"}
+    {"id":"highway-swerve","name":"Highway Swerve","file":"Highway-Swerve","image":"thumbs/highway-swerve.png","ranking":129,"categories":["Racing","Driving"],"added":"2026-12-2"},
+    {"id":"grand-theft-auto-vice-city","name":"GTA Vice City","file":"grand-theft-auto-vice-city","image":"thumbs/highway-swerve.png","ranking":129,"categories":["Sandbox","Story"],"added":"2026-12-2"}
   ]
 }
