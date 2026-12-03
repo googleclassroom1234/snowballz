@@ -121,11 +121,13 @@
     {"id":"soundboard","name":"Soundboard","file":"Soundboard","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/soundboard.png","ranking":120,"categories":["Other"]},
     {"id":"space-waves","name":"Space Waves","file":"Space-Waves","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/space-waves.png","ranking":121,"categories":["Arcade"]},
     {"id":"slope","name":"Slope","file":"Slope","image":"https://gametreexp.github.io/img/slope.webp","ranking":122,"categories":["Arcade"]},
-    {"id":"slope-2","name":"Slope 2","file":"Slope-2","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/slope-2.png","ranking":123,"categories":["Arcade"]},
+    {"id":"slope-2","name":"Slope 2","file":"Slope-2","image":"","ranking":123,"categories":["Arcade"]},
     {"id":"suika-game","name":"Suika Game","file":"Suika-Game","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/suika-game.png","ranking":124,"categories":["Puzzle"]},
-    {"id":"tag","name":"Tag","file":"Tag","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/tag.png","ranking":125,"categories":["Multiplayer"]},
-    {"id":"terraria","name":"Terraria","file":"Terraria","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/terraria.png","ranking":126,"categories":["Sandbox"]},
+    {"id":"tag","name":"Tag","file":"Tag","image":"","ranking":125,"categories":["Multiplayer"]},
+    {"id":"terraria","name":"Terraria","file":"Terraria","image":"","ranking":126,"categories":["Sandbox"]},
     {"id":"tiny-fishing","name":"Tiny Fishing","file":"Tiny-Fishing","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/tiny-fishing.png","ranking":127,"categories":["Simulation"]},
     {"id":"tomb-of-the-mask","name":"Tomb of the Mask","file":"Tomb-Of-The-Mask","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/tomb-of-the-mask.png","ranking":128,"categories":["Arcade"]},
     {"id":"highway-swerve","name":"Highway Swerve","file":"Highway-Swerve","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/highway-swerve.png","ranking":129,"categories":["Racing","Driving"],"added":"2026-12-2"},
-    {"id":"grand-theft-auto-vice-city","name":"GTA Vice City","file":"grand-theft-auto-vice-city","image":"
+    {"id":"grand-theft-auto-vice-city","name":"GTA Vice City","file":"grand-theft-auto-vice-city","image":"https://raw.githubusercontent.com/googleclassroom1234/snowballz/refs/heads/main/thumbs/grand-theft-auto-vice-city.png","ranking":129,"categories":["Sandbox","Story"],"added":"2026-12-2"}
+  ]
+}
