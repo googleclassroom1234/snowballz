@@ -168,6 +168,15 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .ld-bar span{display:block;width:40%;height:100%;border-radius:2px;background:#f7f9fb;animation:sz-bar 1.3s cubic-bezier(.23,1,.32,1) infinite}
 @keyframes sz-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .ld-note{min-height:20px;font-size:13px;color:#97a1ac}
+
+/* live player count on game cards + site stats in the footer */
+.live{position:absolute;top:8px;left:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;background:rgba(12,12,13,.78);color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#38c979;animation:sz-live 1.8s infinite}
+@keyframes sz-live{0%{box-shadow:0 0 0 0 rgba(56,201,121,.6)}70%,100%{box-shadow:0 0 0 6px rgba(56,201,121,0)}}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;flex-basis:100%;font-size:14px;color:var(--ink2)}
+.stats b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.stats .on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#38c979;vertical-align:1px}
+@media(prefers-reduced-motion:reduce){.live::before{animation:none}}
 @media(prefers-reduced-motion:reduce){.loader .spin,.ld-bar span{animation:none}.loader{transition:none}}
 </style>
 </head>
@@ -275,6 +284,7 @@ svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
   </div>
 
   <footer class="foot"><div class="foot-in">
+    <p class="stats" id="stats"><span><b id="stat-visits">—</b> total visits</span><span class="on"><b id="stat-online">—</b> online now</span></p>
     <nav aria-label="About the site"><a href="/legal/about/">About</a><a href="/legal/contact/">Contact</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-and-conditions/">Terms</a><a href="/legal/cookies/">Cookies</a><a href="/legal/d203/">Schools</a><a href="/legal/licensing/">Licensing &amp; source</a><a href="/status/">Status</a></nav>
     <button class="switch" id="motion" type="button" role="switch" aria-checked="true"><span class="track" aria-hidden="true"></span>Background motion</button>
     <p class="affiliation">Based on the original project by <a href="https://googledrive1234.github.io">googledrive1234</a>.</p>
@@ -295,6 +305,12 @@ try{stars=JSON.parse(store('sz.stars')||'[]')||[]}catch(e){stars=[]}
 
 window.szCatalog=function(){return all};
 
+/* Live player counts per game (filled in by the Supabase presence code below). */
+window.szLiveCounts={};
+function liveSet(b){var n=window.szLiveCounts[b.dataset.live]||0;b.hidden=n<1;b.textContent=n+' playing';b.title=n+(n===1?' player':' players')+' right now'}
+function liveBadge(id){var b=el('span','live');b.dataset.live=id;liveSet(b);return b}
+window.szLiveApply=function(){document.querySelectorAll('[data-live]').forEach(liveSet)};
+
 /* Thumbnails: the json image first, then local thumbs/, else the letter tile stays. */
 function cands(g){var a=[];if(g.image)a.push(g.image);a.push('thumbs/'+g.id+'.webp','thumbs/'+g.id+'.png','thumbs/'+g.id+'.jpg');return a}
 window.szNext=function(i){i._n=(i._n||0)+1;if(i._c&&i._n<i._c.length)i.src=i._c[i._n];else i.remove()};
@@ -304,7 +320,7 @@ function artOf(g){var a=el('span','art','<i></i>');$('i',a).textContent=(g.name.
 function cell(g){
   var c=el('div','cell'),a=el('a','tile'),lift=el('span','lift'),nm=el('span','name');
   a.href=gameUrl(g.file||g.id);a.title=g.name;nm.textContent=g.name;
-  lift.appendChild(artOf(g));a.append(lift,nm);
+  var ar=artOf(g);ar.appendChild(liveBadge(g.id));lift.appendChild(ar);a.append(lift,nm);
   var s=el('button','star','<svg class="i" aria-hidden="true"><use href="#i-star"/></svg>');
   s.type='button';s.dataset.star=g.id;s.setAttribute('aria-label','Star '+g.name);s.setAttribute('aria-pressed',stars.indexOf(g.id)>-1?'true':'false');
   c.append(a,s);return c}
@@ -487,9 +503,6 @@ async function profile(){
   $('.big',m).textContent=fmt(tot)}
 
 /* Play time tracking */
-
-
-/* Play time tracking */
 var go = null, sess = null, beat = 0;
 
 async function startSess(id) {
@@ -594,7 +607,6 @@ function endSess() {
   }
 }
 
-
 /* Game player + loading screen */
 function openGame(folder,name,trackingId){
   if(go)closeGame();
@@ -606,8 +618,8 @@ function openGame(folder,name,trackingId){
   setTimeout(function(){if(!done)$('.ld-label',ld).textContent='Still loading…'},8000);
   $('[data-b]',go).onclick=closeGame;
   $('[data-f]',go).onclick=function(){var w=$('.game-wrap',go);(w.requestFullscreen||w.webkitRequestFullscreen).call(w)};
-  fr.src=gameUrl(folder);document.body.appendChild(go);document.body.classList.add('gv-in-game');document.body.style.overflow='hidden';startSess(trackingId||folder)}
-function closeGame(){if(!go)return;endSess();go.remove();go=null;document.body.classList.remove('gv-in-game');document.body.style.overflow=''}
+  fr.src=gameUrl(folder);document.body.appendChild(go);document.body.classList.add('gv-in-game');document.body.style.overflow='hidden';startSess(trackingId||folder);setPlaying(trackingId||folder)}
+function closeGame(){if(!go)return;endSess();setPlaying(null);go.remove();go=null;document.body.classList.remove('gv-in-game');document.body.style.overflow=''}
 addEventListener('pagehide',function(){if(sess)pulse()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&go&&!$('.modal'))closeGame()});
 document.addEventListener('click',function(e){
@@ -628,11 +640,40 @@ function paintMe(){
 }
 $('#me').onclick=function(e){e.preventDefault();user?profile():authModal('in')};
 
+/* ===== Live counts: who is online and who is playing what (Supabase Realtime Presence) ===== */
+var rid=(function(){try{var k=sessionStorage.getItem('sz.rid');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('sz.rid',k)}return k}catch(e){return Math.random().toString(36).slice(2)}})();
+var playing=null,room=null,roomReady=false;
+function announce(){if(room&&roomReady)room.track({u:user?user.id:rid,g:playing})}
+function setPlaying(id){playing=id||null;announce()}
+function liveSync(){
+  var st=room.presenceState(),people={},byGame={};
+  Object.keys(st).forEach(function(k){st[k].forEach(function(m){
+    if(!m||!m.u)return;
+    people[m.u]=1;
+    if(m.g)(byGame[m.g]=byGame[m.g]||{})[m.u]=1})});
+  var counts={};Object.keys(byGame).forEach(function(g){counts[g]=Object.keys(byGame[g]).length});
+  window.szLiveCounts=counts;
+  if(window.szLiveApply)window.szLiveApply();
+  var o=$('#stat-online');if(o)o.textContent=Object.keys(people).length.toLocaleString()}
+if(sb){
+  room=sb.channel('sz-site',{config:{presence:{key:rid}}});
+  room.on('presence',{event:'sync'},liveSync).subscribe(function(status){
+    if(status==='SUBSCRIBED'){roomReady=true;announce()}});
+
+  /* Total visits: one count per browser session, then just read the number. */
+  var counted=false;try{counted=sessionStorage.getItem('sz.visit')==='1'}catch(e){}
+  sb.rpc(counted?'sz_site_stats':'sz_site_hit').then(function(r){
+    if(r.error){console.error('[Snowballz Stats]',r.error);return}
+    try{sessionStorage.setItem('sz.visit','1')}catch(e){}
+    var v=$('#stat-visits');if(v)v.textContent=Number(r.data).toLocaleString()})
+}
+
 /* Auth state */
 if(sb)sb.auth.onAuthStateChange(function(ev,s){
   user=s?s.user:null;
   uname=user?((user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0]):'';
   paintMe();
+  announce();
 });
 })();
 </script>
