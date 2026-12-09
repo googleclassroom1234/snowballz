@@ -678,5 +678,137 @@ if(sb)sb.auth.onAuthStateChange(function(ev,s){
 })();
 </script>
 <script src="sz-settings.js"></script>
+ 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  const SUPA_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
+  const SUPA_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG';
+
+  // Reuse the existing Snowballz Supabase client if available.
+  const db = window.spatiumSupabase ||
+    window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
+
+  window.spatiumSupabase = db;
+
+  let currentSettings = {};
+
+  const settingsCloud = {
+
+    // Get settings for the signed-in account.
+    async load() {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        console.log('[Snowballz Settings] Not signed in.');
+        return null;
+      }
+
+      const { data, error } = await db.rpc('sz_settings_get');
+
+      if (error) throw error;
+
+      currentSettings = data?.data || {};
+
+      console.log('[Snowballz Settings] Loaded:', currentSettings);
+
+      window.dispatchEvent(new CustomEvent('sz:settings-loaded', {
+        detail: currentSettings
+      }));
+
+      return currentSettings;
+    },
+
+    // Save settings for the signed-in account.
+    async save(settings) {
+      if (!settings || typeof settings !== 'object' ||
+          Array.isArray(settings)) {
+        throw new Error('Settings must be a JSON object.');
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        throw new Error('Sign in before saving settings.');
+      }
+
+      const { error } = await db.rpc('sz_settings_save', {
+        p_data: settings
+      });
+
+      if (error) throw error;
+
+      currentSettings = settings;
+
+      console.log('[Snowballz Settings] Saved successfully.');
+
+      window.dispatchEvent(new CustomEvent('sz:settings-saved', {
+        detail: currentSettings
+      }));
+
+      return true;
+    },
+
+    // Read the currently loaded settings.
+    get() {
+      return { ...currentSettings };
+    },
+
+    // Update one setting and save it.
+    async set(key, value) {
+      const updated = {
+        ...currentSettings,
+        [key]: value
+      };
+
+      return this.save(updated);
+    },
+
+    // Reload settings from Supabase.
+    async refresh() {
+      return this.load();
+    }
+  };
+
+  window.szSettingsCloud = settingsCloud;
+
+  // Automatically load settings when an account signs in.
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      setTimeout(() => {
+        settingsCloud.load().catch(error =>
+          console.error('[Snowballz Settings]', error)
+        );
+      }, 0);
+    }
+
+    if (event === 'SIGNED_OUT') {
+      currentSettings = {};
+    }
+  });
+
+  // Initial account check.
+  settingsCloud.load().catch(error => {
+    console.error('[Snowballz Settings] Initial load failed:', error);
+  });
+
+})();
+</script>
+
 </body>
 </html>
