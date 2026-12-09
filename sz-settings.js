@@ -1,9 +1,9 @@
 /* =========================================================
-   SNOWBALLZ SETTINGS RUNTIME
-   Include this in the <head> of every page:
-     <script src="sz-settings.js"></script>
-   It applies the saved theme, UI tweaks, effects and cloak to the page,
-   keeps every open page in sync, and saves to Supabase (table: user_settings).
+   sz-theme.js  |  Snowballz settings engine
+   Put <script src="sz-theme.js"></script> in the <head> of EVERY page.
+   It reads the saved settings (this device first, then your Supabase account),
+   applies themes, fonts, layout, particles, tab cloak and the panic key,
+   and exposes window.szSettings for settings.html.
    ========================================================= */
 (function () {
   'use strict';
@@ -12,866 +12,666 @@
   var KEY = 'sz.settings';
   var SUPA_URL = 'https://halogmdtgbepodjnsncr.supabase.co';
   var SUPA_KEY = 'sb_publishable_KvMukwUQ9yXm423hBnPP2A_W3ILJ8aG';
-  var CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  var D = document, root = D.documentElement;
 
-  var REDUCED = false;
-  try { REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-
-  /* ---------------------------------------------------------
-     DATA
-     --------------------------------------------------------- */
-  var THEMES = {
-    dark:     { name: 'Snowballz Dark',  mode: 'dark',  bg: '#0a0b0d', surface: '#14161a', raise: '#1f2227', ink: '#f7f9fb', ink2: '#dde3ea', muted: '#bcc4cd', accent: '#ff4a5c', fill: '#c4122f' },
-    light:    { name: 'Snowballz Light', mode: 'light', bg: '#eceff3', surface: '#ffffff', raise: '#dfe4ea', ink: '#101317', ink2: '#262b32', muted: '#4b535d', accent: '#b3122a', fill: '#b3122a' },
-    midnight: { name: 'Midnight',        mode: 'dark',  bg: '#05060f', surface: '#0d1024', raise: '#181c3a', ink: '#eef0ff', ink2: '#cfd3f5', muted: '#a3a9d6', accent: '#7c8cff' },
-    ocean:    { name: 'Ocean',           mode: 'dark',  bg: '#04141c', surface: '#082633', raise: '#0e3a4d', ink: '#e6f6fb', ink2: '#c4e4ee', muted: '#8fbccb', accent: '#2ec4f1' },
-    forest:   { name: 'Forest',          mode: 'dark',  bg: '#07110b', surface: '#0f1e15', raise: '#18301f', ink: '#e8f5ea', ink2: '#c9e3cd', muted: '#92b79a', accent: '#4ade80' },
-    sunset:   { name: 'Sunset',          mode: 'dark',  bg: '#140a0c', surface: '#241216', raise: '#3a1c20', ink: '#fff1e8', ink2: '#f1d3c2', muted: '#c9a08c', accent: '#ff8a3d' },
-    rose:     { name: 'Rose',            mode: 'dark',  bg: '#150a10', surface: '#25121c', raise: '#3b1c2c', ink: '#ffeef6', ink2: '#f2cfe0', muted: '#c995b1', accent: '#ff5fa2' },
-    grape:    { name: 'Grape',           mode: 'dark',  bg: '#0e0715', surface: '#1a0f2a', raise: '#2b1946', ink: '#f3eaff', ink2: '#dccaf5', muted: '#b19ad3', accent: '#b36bff' },
-    cyber:    { name: 'Cyber',           mode: 'dark',  bg: '#0a0014', surface: '#16002a', raise: '#280047', ink: '#f5e9ff', ink2: '#e2c8ff', muted: '#b88fe0', accent: '#ff2bd6' },
-    nord:     { name: 'Nord',            mode: 'dark',  bg: '#2e3440', surface: '#3b4252', raise: '#434c5e', ink: '#eceff4', ink2: '#d8dee9', muted: '#aab3c5', accent: '#88c0d0' },
-    dracula:  { name: 'Dracula',         mode: 'dark',  bg: '#282a36', surface: '#343746', raise: '#44475a', ink: '#f8f8f2', ink2: '#e0e0da', muted: '#b4b7c9', accent: '#ff79c6' },
-    hacker:   { name: 'Terminal',        mode: 'dark',  bg: '#000000', surface: '#04110a', raise: '#082015', ink: '#c8ffd9', ink2: '#a5f0bd', muted: '#6fbf8b', accent: '#00ff6a' },
-    mono:     { name: 'Monochrome',      mode: 'dark',  bg: '#000000', surface: '#0c0c0c', raise: '#1a1a1a', ink: '#ffffff', ink2: '#dddddd', muted: '#aaaaaa', accent: '#ffffff' },
-    arctic:   { name: 'Arctic',          mode: 'light', bg: '#e8f1f8', surface: '#ffffff', raise: '#d6e6f2', ink: '#0d2233', ink2: '#1f3a4f', muted: '#4a6578', accent: '#1f7acb' },
-    paper:    { name: 'Paper',           mode: 'light', bg: '#f4ecd8', surface: '#fbf6e9', raise: '#ece1c6', ink: '#3b2f1e', ink2: '#54442c', muted: '#7a6746', accent: '#b5651d' },
-    mint:     { name: 'Mint',            mode: 'light', bg: '#e9f6ef', surface: '#ffffff', raise: '#d4ecde', ink: '#0f2a1c', ink2: '#1f4630', muted: '#4a6b58', accent: '#12a150' }
+  /* =====================================================
+     DEFAULTS
+     ===================================================== */
+  var DEFAULTS = {
+    _t: 0,
+    theme:  { preset: 'midnight', accent: '', bg: '', surface: '', text: '' },
+    bgfx:   { style: 'glow', image: '', dim: 55, blur: 0 },
+    font:   { family: 'archivo', scale: 100 },
+    ui: {
+      radius: 'soft', density: 'normal', cols: 0, sidebar: 'full', width: 'full',
+      names: true, live: true, colorThumbs: false, hover: true,
+      stage: true, newRow: true, starredRow: true, popularRow: true, stats: true,
+      scrollbar: 'normal', highContrast: false, reduceMotion: false
+    },
+    fx:     { on: true, type: 'snow', count: 100, speed: 100, size: 100, opacity: 100, wind: 0, color: '' },
+    cloak:  { tab: false, preset: '', title: '', icon: '', onlyBlur: false, autoBlank: false, leave: 'https://www.wikipedia.org', confirmLeave: false },
+    panic:  { on: false, key: '`', ctrl: false, alt: false, shift: false, url: 'https://www.wikipedia.org' }
   };
 
-  var GRADIENTS = {
-    aurora:  ['Aurora',  'linear-gradient(135deg,#0f2027,#203a43,#2c5364)'],
-    sunset:  ['Sunset',  'linear-gradient(135deg,#2b1055,#7597de 120%)'],
-    ember:   ['Ember',   'linear-gradient(135deg,#200122,#6f0000)'],
-    mintsea: ['Sea',     'linear-gradient(135deg,#03363d,#0b7a75 90%,#17b890)'],
-    candy:   ['Candy',   'linear-gradient(135deg,#3a1c71,#d76d77 60%,#ffaf7b)'],
-    noir:    ['Noir',    'linear-gradient(160deg,#000,#1c1c24 70%,#2a2a35)'],
-    frost:   ['Frost',   'radial-gradient(120% 80% at 50% -10%,#3a4c6b,#0a0b0d 70%)'],
-    dawn:    ['Dawn',    'linear-gradient(180deg,#355c7d,#6c5b7b 55%,#c06c84)']
+  /* =====================================================
+     HELPERS
+     ===================================================== */
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // Merge saved data onto the defaults. Unknown keys are dropped.
+  function merge(base, over) {
+    var out = clone(base);
+    (function walk(a, b) {
+      for (var k in b) {
+        if (!Object.prototype.hasOwnProperty.call(b, k)) continue;
+        if (k === '_t') { a._t = Number(b._t) || 0; continue; }
+        if (!(k in a)) continue;
+        if (isObj(a[k]) && isObj(b[k])) walk(a[k], b[k]);
+        else if (typeof a[k] === typeof b[k]) a[k] = b[k];
+      }
+    })(out, over || {});
+    return out;
+  }
+
+  function hex2rgb(h) {
+    h = String(h || '').replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16);
+    if (h.length !== 6 || isNaN(n)) return [0, 0, 0];
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function rgb2hex(r) {
+    return '#' + r.map(function (v) {
+      v = clamp(Math.round(v), 0, 255);
+      return (v < 16 ? '0' : '') + v.toString(16);
+    }).join('');
+  }
+  function mix(a, b, t) {
+    var x = hex2rgb(a), y = hex2rgb(b);
+    return rgb2hex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; }));
+  }
+  function lum(h) {
+    var c = hex2rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  }
+  function rgbOf(h) { return hex2rgb(h).join(','); }
+  function fillFrom(accent) {            // darken until white text is readable
+    var f = accent, i = 0;
+    while (lum(f) > .2 && i++ < 16) f = mix(f, '#000000', .12);
+    return f;
+  }
+
+  /* =====================================================
+     THEME PRESETS
+     ===================================================== */
+  var PRESETS = {
+    midnight: { name: 'Midnight',  bg: '#0a0b0d', surface: '#14161a', raise: '#1f2227', ink: '#f7f9fb', muted: '#bcc4cd', accent: '#ff4a5c', fill: '#c4122f', hover: '#d81d3b' },
+    snow:     { name: 'Snow',      bg: '#eceff3', surface: '#ffffff', raise: '#dfe4ea', ink: '#101317', muted: '#4b535d', accent: '#b3122a', fill: '#b3122a', hover: '#c41a34', snow: '120,134,150' },
+    ocean:    { name: 'Ocean',     bg: '#06121c', surface: '#0b1c2b', raise: '#12293d', ink: '#e8f4ff', muted: '#9fb8cc', accent: '#3fb6ff' },
+    forest:   { name: 'Forest',    bg: '#0a120d', surface: '#101c14', raise: '#18281d', ink: '#e9f6ec', muted: '#a3bfa9', accent: '#4ade80' },
+    sunset:   { name: 'Sunset',    bg: '#140a0f', surface: '#1f1016', raise: '#2c1820', ink: '#fff1ea', muted: '#d4aeb0', accent: '#ff7a45' },
+    grape:    { name: 'Grape',     bg: '#0e0a18', surface: '#171027', raise: '#221838', ink: '#f3eeff', muted: '#b7a9d6', accent: '#a46bff' },
+    rose:     { name: 'Rose',      bg: '#16090d', surface: '#220e15', raise: '#30151f', ink: '#fff0f4', muted: '#d7aab6', accent: '#ff4d88' },
+    cyber:    { name: 'Cyber',     bg: '#05060a', surface: '#0a0d16', raise: '#101626', ink: '#e6fbff', muted: '#8ec9d6', accent: '#00e5ff' },
+    nord:     { name: 'Nord',      bg: '#2e3440', surface: '#3b4252', raise: '#434c5e', ink: '#eceff4', muted: '#aeb9cc', accent: '#88c0d0' },
+    dracula:  { name: 'Dracula',   bg: '#1e1f29', surface: '#282a36', raise: '#343746', ink: '#f8f8f2', muted: '#b0b4c8', accent: '#bd93f9' },
+    mocha:    { name: 'Mocha',     bg: '#14100d', surface: '#1e1814', raise: '#2b231d', ink: '#f5ebe0', muted: '#c4b3a2', accent: '#d9a066' },
+    mono:     { name: 'Mono',      bg: '#0b0b0b', surface: '#151515', raise: '#222222', ink: '#f2f2f2', muted: '#a8a8a8', accent: '#cfcfcf' },
+    mint:     { name: 'Mint',      bg: '#eaf6f0', surface: '#ffffff', raise: '#d6ebe2', ink: '#10231b', muted: '#486356', accent: '#0f9d6b' },
+    sky:      { name: 'Sky',       bg: '#e8f1fb', surface: '#ffffff', raise: '#d5e4f5', ink: '#0f1c2e', muted: '#4a5f7a', accent: '#1d6fe0' },
+    blush:    { name: 'Blush',     bg: '#fbeef2', surface: '#ffffff', raise: '#f3d9e1', ink: '#2a1219', muted: '#7a4a58', accent: '#d6336c' }
   };
 
   var FONTS = {
-    'default':  { name: 'Archivo (site default)', css: 'Archivo,ui-sans-serif,system-ui,sans-serif' },
-    system:     { name: 'System UI',              css: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
-    inter:      { name: 'Inter',                  css: 'Inter,system-ui,sans-serif', g: 'Inter:wght@400;600;800' },
-    poppins:    { name: 'Poppins',                css: 'Poppins,system-ui,sans-serif', g: 'Poppins:wght@400;600;800' },
-    nunito:     { name: 'Nunito (rounded)',       css: 'Nunito,system-ui,sans-serif', g: 'Nunito:wght@400;700;900' },
-    space:      { name: 'Space Grotesk',          css: '"Space Grotesk",system-ui,sans-serif', g: 'Space+Grotesk:wght@400;600;700' },
-    mono:       { name: 'JetBrains Mono',         css: '"JetBrains Mono",ui-monospace,monospace', g: 'JetBrains+Mono:wght@400;700' },
-    serif:      { name: 'Playfair Display',       css: '"Playfair Display",Georgia,serif', g: 'Playfair+Display:wght@400;700' },
-    atkinson:   { name: 'Atkinson Hyperlegible',  css: '"Atkinson Hyperlegible",system-ui,sans-serif', g: 'Atkinson+Hyperlegible:wght@400;700' },
-    comic:      { name: 'Comic Neue',             css: '"Comic Neue","Comic Sans MS",cursive', g: 'Comic+Neue:wght@400;700' }
+    archivo:  { name: 'Archivo (default)',      stack: "Archivo,system-ui,sans-serif",            google: 'Archivo:wdth,wght@62..125,100..900' },
+    inter:    { name: 'Inter',                  stack: "Inter,system-ui,sans-serif",              google: 'Inter:wght@400;600;800' },
+    poppins:  { name: 'Poppins',                stack: "Poppins,system-ui,sans-serif",            google: 'Poppins:wght@400;600;800' },
+    space:    { name: 'Space Grotesk',          stack: "'Space Grotesk',system-ui,sans-serif",    google: 'Space+Grotesk:wght@400;600;700' },
+    nunito:   { name: 'Nunito (rounded)',       stack: "Nunito,system-ui,sans-serif",             google: 'Nunito:wght@400;600;800' },
+    atkinson: { name: 'Atkinson Hyperlegible',  stack: "'Atkinson Hyperlegible',system-ui,sans-serif", google: 'Atkinson+Hyperlegible:wght@400;700' },
+    lora:     { name: 'Lora (serif)',           stack: "Lora,Georgia,serif",                      google: 'Lora:wght@400;600;700' },
+    jetbrains:{ name: 'JetBrains Mono',         stack: "'JetBrains Mono',ui-monospace,monospace", google: 'JetBrains+Mono:wght@400;600;800' },
+    system:   { name: 'System default',         stack: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" },
+    mono:     { name: 'System monospace',       stack: "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" }
   };
 
-  var CLOAKS = {
-    classroom: { name: 'Google Classroom', title: 'Classes',                  icon: 'https://ssl.gstatic.com/classroom/favicon.png' },
-    docs:      { name: 'Google Docs',      title: 'Untitled document - Google Docs', icon: 'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico' },
-    slides:    { name: 'Google Slides',    title: 'Untitled presentation - Google Slides', icon: 'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico' },
-    drive:     { name: 'Google Drive',     title: 'My Drive - Google Drive',  icon: 'https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png' },
-    gmail:     { name: 'Gmail',            title: 'Inbox - Gmail',            icon: 'https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico' },
-    khan:      { name: 'Khan Academy',     title: 'Khan Academy',             icon: 'https://cdn.kastatic.org/images/favicon.ico' },
-    desmos:    { name: 'Desmos',           title: 'Desmos | Graphing Calculator', icon: 'https://www.desmos.com/favicon.ico' },
-    wiki:      { name: 'Wikipedia',        title: 'Wikipedia',                icon: 'https://en.wikipedia.org/static/favicon/wikipedia.ico' },
-    clever:    { name: 'Clever',           title: 'Clever | Portal',          icon: 'https://clever.com/favicon.ico' },
-    custom:    { name: 'Custom',           title: '',                         icon: '' }
+  /* =====================================================
+     TAB CLOAK PRESETS (generic titles and icons, no brand copies)
+     ===================================================== */
+  function ico(bg, inner) {
+    return 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="' + bg + '"/>' + inner + '</svg>');
+  }
+  var CLOAK = {
+    newtab:  { name: 'New Tab',           title: 'New Tab',           icon: ico('#5f6672', '<path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>') },
+    notes:   { name: 'Notes',             title: 'Notes',             icon: ico('#f2c94c', '<path d="M9 11h14M9 16h14M9 21h9" stroke="#5b4600" stroke-width="2.4" stroke-linecap="round"/>') },
+    calc:    { name: 'Calculator',        title: 'Calculator',        icon: ico('#2b2f36', '<rect x="8" y="7" width="16" height="6" rx="1.5" fill="#9ad7a8"/><g fill="#e8eaee"><circle cx="11" cy="19" r="1.8"/><circle cx="16" cy="19" r="1.8"/><circle cx="21" cy="19" r="1.8"/><circle cx="11" cy="24" r="1.8"/><circle cx="16" cy="24" r="1.8"/><circle cx="21" cy="24" r="1.8"/></g>') },
+    doc:     { name: 'Untitled document', title: 'Untitled document', icon: ico('#e9edf2', '<path d="M10 9h12M10 14h12M10 19h12M10 24h7" stroke="#6b7482" stroke-width="2.2" stroke-linecap="round"/>') },
+    weather: { name: 'Weather',           title: 'Weather',           icon: ico('#4aa3e8', '<circle cx="16" cy="16" r="6" fill="#ffd54a"/><path d="M16 5v3M16 24v3M5 16h3M24 16h3" stroke="#ffd54a" stroke-width="2.4" stroke-linecap="round"/>') },
+    library: { name: 'Library catalog',   title: 'Library catalog',   icon: ico('#7b4b2a', '<path d="M8 8h6v16H8zM17 8h7v16h-7z" fill="#f5e6cf"/>') }
   };
 
-  var CURSORS = { 'default': '', crosshair: 'crosshair', snow: '\u2744', target: '\uD83C\uDFAF', bolt: '\u26A1', fire: '\uD83D\uDD25', star: '\u2B50' };
-  var RADII = { sharp: 0, soft: 10, round: 18, extra: 28, pill: 999 };
-
-  var DEFAULTS = {
-    /* look */
-    theme: 'dark', accent: '', cMode: 'dark', cBg: '#0a0b0d', cSurface: '#14161a', cInk: '#f7f9fb',
-    bgType: 'theme', bgColor: '#0a0b0d', bgGradient: 'aurora', bgImage: '', bgBlur: 0, bgDim: 35,
-    panelOpacity: 100, glassBlur: 14,
-    font: 'default', uiScale: 100, radius: 'default',
-    /* effects */
-    fxOn: true, fx: 'snow', fxDensity: 1, fxSpeed: 1, fxSize: 1, fxColor: '',
-    cursor: 'default', cursorGlow: false, glowSize: 280, scrollbars: false,
-    /* interface */
-    compactSidebar: false, noLift: false,
-    cardSize: 'default', colorThumbs: false, hideNames: false, hideLive: false, hideStats: false,
-    hideStage: false, hideNew: false, hidePopular: false,
-    chatCompact: false, chatHideTimes: false,
-    /* accessibility */
-    reduceMotion: false, highContrast: false, dyslexia: false, underlineLinks: false, bigFocus: false,
-    /* cloak */
-    cloakOn: false, cloakPreset: 'classroom', cloakTitle: '', cloakIcon: '', cloakMode: 'always',
-    blankAuto: false, blankRedirect: 'https://classroom.google.com',
-    panicKey: '', panicUrl: 'https://classroom.google.com', antiClose: false,
-    _t: 0
-  };
-
-  /* ---------------------------------------------------------
-     COLOUR HELPERS
-     --------------------------------------------------------- */
-  function h2r(h) {
-    h = String(h || '').replace('#', '');
-    if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
-    var n = parseInt(h, 16);
-    if (h.length !== 6 || isNaN(n)) return [0, 0, 0];
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-  function r2h(a) {
-    return '#' + a.map(function (x) { return ('0' + Math.max(0, Math.min(255, Math.round(x))).toString(16)).slice(-2); }).join('');
-  }
-  function rgba(h, a) { var c = h2r(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
-  function rgbStr(h) { return h2r(h).join(','); }
-  function mix(a, b, t) {
-    var x = h2r(a), y = h2r(b);
-    return r2h([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]);
-  }
-  function lum(h) {
-    var c = h2r(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
-
-  /* ---------------------------------------------------------
+  /* =====================================================
      STATE
-     --------------------------------------------------------- */
-  var S = load();
+     ===================================================== */
+  var cur = load();
   var listeners = [];
-  var statusListeners = [];
-  var status = { state: 'local', msg: '', user: '' };
-  var pal = null;
 
   function load() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    var o = Object.assign({}, DEFAULTS, raw && typeof raw === 'object' ? raw : {});
-    if (!raw && REDUCED) o.fxOn = false;
-    return o;
+    try { return merge(DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    catch (e) { return clone(DEFAULTS); }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-
-  function get(k) { return S[k]; }
-  function all() { return Object.assign({}, S); }
-
-  function setMany(obj, quiet) {
-    var changed = false;
-    Object.keys(obj).forEach(function (k) {
-      if (k in DEFAULTS && k !== '_t' && S[k] !== obj[k]) { S[k] = obj[k]; changed = true; }
-    });
-    if (!changed) return;
-    S._t = Date.now();
-    save();
-    apply();
-    if (!quiet) schedulePush();
-    emit();
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cur));
+      localStorage.setItem('sz.motion', cur.fx.on ? 'on' : 'off');
+    } catch (e) {}
   }
-  function set(k, v) { var o = {}; o[k] = v; setMany(o); }
-
-  function reset() {
-    S = Object.assign({}, DEFAULTS, { fxOn: !REDUCED });
-    S._t = Date.now();
-    save(); apply(); emit(); schedulePush();
+  function emit(why) {
+    listeners.forEach(function (cb) { try { cb(cur, why); } catch (e) {} });
   }
 
-  function on(cb) { listeners.push(cb); return function () { listeners = listeners.filter(function (x) { return x !== cb; }); }; }
-  function emit() { listeners.slice().forEach(function (cb) { try { cb(S); } catch (e) { console.error(e); } }); }
-  function onStatus(cb) { statusListeners.push(cb); cb(status); }
-  function setStatus(state, msg) {
-    status = { state: state, msg: msg || '', user: status.user };
-    statusListeners.slice().forEach(function (cb) { try { cb(status); } catch (e) {} });
-  }
+  /* =====================================================
+     PALETTE
+     ===================================================== */
+  function palette(s) {
+    var t = s.theme, base = PRESETS[t.preset] || PRESETS.midnight, c = {}, k;
+    for (k in base) c[k] = base[k];
+    if (t.bg) c.bg = t.bg;
+    if (t.surface) { c.surface = t.surface; c.raise = null; }
+    if (t.text) { c.ink = t.text; c.muted = null; }
+    if (t.accent) { c.accent = t.accent; c.fill = null; c.hover = null; }
 
-  /* ---------------------------------------------------------
-     PALETTE -> CSS VARIABLES
-     --------------------------------------------------------- */
-  function themeObj() {
-    if (S.theme === 'custom') {
-      return {
-        name: 'Custom', mode: S.cMode, bg: S.cBg, surface: S.cSurface,
-        raise: mix(S.cSurface, S.cInk, 0.1), ink: S.cInk, ink2: mix(S.cInk, S.cBg, 0.12),
-        muted: mix(S.cInk, S.cBg, 0.32), accent: '#ff4a5c', fill: '#c4122f'
-      };
-    }
-    return THEMES[S.theme] || THEMES.dark;
-  }
+    var mode = lum(c.bg) > .4 ? 'light' : 'dark';
+    if (!c.raise) c.raise = mix(c.surface, mode === 'light' ? '#000000' : '#ffffff', .07);
+    if (!c.muted) c.muted = mix(c.ink, c.bg, .28);
 
-  function computePalette() {
-    var th = themeObj(), mode = th.mode, hc = S.highContrast;
-    var accent = S.accent || th.accent;
-    var fill = S.accent || th.fill || th.accent;
-    var ink = th.ink, ink2 = th.ink2, muted = th.muted;
-    if (hc) { ink = ink2 = muted = mode === 'dark' ? '#ffffff' : '#000000'; }
-    var wash = mode === 'dark' ? '235,242,250' : '20,20,40';
-    var op = Math.max(0.3, Math.min(1, S.panelOpacity / 100));
-    var surfaceA = op >= 1 ? th.surface : rgba(th.surface, op);
-    var onAccent = lum(fill) > 0.45 ? '#0b0d10' : '#ffffff';
-    var snow = mode === 'dark' ? '247,249,251' : '120,134,150';
+    var hc = s.ui.highContrast;
+    if (hc) { c.ink = mode === 'light' ? '#000000' : '#ffffff'; c.muted = mix(c.ink, c.bg, .12); }
 
-    var v = {
-      '--bg': th.bg, '--surface': surfaceA, '--raise': th.raise,
-      '--ink': ink, '--ink2': ink2, '--ink-2': ink2, '--muted': muted,
-      '--red': accent, '--red-fill': fill,
-      '--red-hover': mix(fill, mode === 'dark' ? '#ffffff' : '#000000', 0.12),
-      '--wash': wash, '--shade': rgbStr(th.bg),
-      '--line': 'rgba(' + wash + ',' + (hc ? 0.35 : 0.09) + ')',
-      '--line2': 'rgba(' + wash + ',' + (hc ? 0.6 : 0.18) + ')',
-      '--line-strong': 'rgba(' + wash + ',' + (hc ? 0.6 : 0.18) + ')',
-      '--pill': rgba(th.surface, 0.6),
-      '--pod': mode === 'dark' ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.7)',
-      '--snow': snow,
-      /* leaderboard page names */
-      '--panel': surfaceA, '--panel2': th.raise, '--text': ink,
-      '--accent': accent, '--accent-ink': onAccent, '--mine': rgba(fill, 0.16),
-      '--sz-on-accent': onAccent, '--sz-accent': accent
+    var ink2 = mix(c.ink, c.muted, .4);
+    var fill = c.fill || fillFrom(c.accent);
+    var hover = c.hover || mix(fill, '#ffffff', .1);
+    var wash = rgbOf(c.ink), shade = rgbOf(c.bg);
+    var la = hc ? .4 : .09, lb = hc ? .7 : .18;
+    var snow = s.fx.color ? rgbOf(s.fx.color) : (c.snow || (mode === 'light' ? '120,134,150' : '247,249,251'));
+
+    var vars = {
+      '--bg': c.bg, '--surface': c.surface, '--raise': c.raise,
+      '--ink': c.ink, '--ink2': ink2, '--ink-2': ink2, '--muted': c.muted,
+      '--red': c.accent, '--red-fill': fill, '--red-hover': hover,
+      '--accent': c.accent, '--accent-ink': lum(c.accent) > .4 ? '#0b1020' : '#ffffff',
+      '--wash': wash, '--shade': shade, '--snow': snow,
+      '--line': 'rgba(' + wash + ',' + la + ')', '--line2': 'rgba(' + wash + ',' + lb + ')', '--line-strong': 'rgba(' + wash + ',' + lb + ')',
+      '--pill': mode === 'light' ? 'rgba(' + rgbOf(c.surface) + ',.72)' : 'rgba(' + shade + ',.55)',
+      '--pod':  mode === 'light' ? 'rgba(' + rgbOf(c.surface) + ',.7)'  : 'rgba(' + wash + ',.035)',
+      '--panel': c.surface, '--panel2': c.raise, '--text': c.ink,
+      '--mine': 'rgba(' + rgbOf(c.accent) + ',.14)',
+      '--sz-side': mix(c.surface, c.bg, .55)
     };
-    pal = { vars: v, mode: mode, th: th, accent: accent, fill: fill, onAccent: onAccent, snow: snow };
-    return pal;
+    return { mode: mode, c: c, vars: vars, snow: snow };
   }
 
-  /* ---------------------------------------------------------
-     INJECTED CSS
-     --------------------------------------------------------- */
-  var styleEl = null;
-  function ensureStyle() {
-    if (styleEl && styleEl.isConnected) return styleEl;
-    styleEl = document.createElement('style');
-    styleEl.id = 'sz-css';
-    (document.head || document.documentElement).appendChild(styleEl);
-    return styleEl;
-  }
+  /* =====================================================
+     CSS BUILDER
+     ===================================================== */
+  function safeUrl(u) { return String(u || '').replace(/["\\\n\r]/g, '').trim(); }
 
-  function cursorCss() {
-    var c = CURSORS[S.cursor];
-    if (!c) return '';
-    if (c === 'crosshair') return '*{cursor:crosshair!important}';
-    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><text x='2' y='24' font-size='22'>" + c + '</text></svg>';
-    return '*{cursor:url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '") 4 4,auto!important}';
-  }
+  function buildCss(s, pal) {
+    var u = s.ui, css = [], v = [], k;
+    for (k in pal.vars) v.push(k + ':' + pal.vars[k]);
+    css.push(':root:root:root{' + v.join(';') + '}');
 
-  function buildCss() {
-    var p = pal, css = '';
-    var r = RADII[S.radius];
-
-    css += '::selection{background:' + p.fill + ';color:' + p.onAccent + '}';
-    css += '.btn-red,.gv-chat-send,.gv-chat-pill.primary,.feature-tag,.gv-unread{color:' + p.onAccent + '!important}';
-    css += '.gv-chat-side{background:' + p.th.bg + '!important}';
-    css += '#snow{display:none!important}';
-
-    var f = FONTS[S.font] || FONTS['default'];
-    if (S.dyslexia) f = FONTS.atkinson;
-    if (S.font !== 'default' || S.dyslexia) {
-      css += 'body,button,input,textarea,select{font-family:' + f.css + '!important}';
-    }
-    if (S.dyslexia) css += 'body{letter-spacing:.025em!important;word-spacing:.08em!important}.gv-msg-body{line-height:1.8!important}';
-    if (S.uiScale !== 100) css += 'html{zoom:' + (S.uiScale / 100) + '}';
-
-    if (r !== undefined) {
-      css += '.art,.feature,.tile,.lift,.pick,.modal-box,.pod,.panel,.gv-chat,.gv-chat-row,.gv-chat-input-wrap,.lb-thumb,.field,.stage-art,.game-wrap,.lb-me,.sz-card{border-radius:' + (r === 999 ? 20 : r) + 'px!important}';
-      css += '.btn,.pill,.chip,.search,.sort,.sort button,.lb-tab,.gv-chat-pill,.gv-chat-send,.gv-chat-search,.arrow,.star,.icon-btn,.me,.live,.feature-tag,.gv-unread{border-radius:' + (r === 999 ? 999 : Math.round(r * 0.6)) + 'px!important}';
-    }
-
-    if (S.panelOpacity < 100 && S.glassBlur > 0) {
-      css += '.panel,.gv-chat,.modal-box,.pod,.pick,.lb-me,.sz-card{-webkit-backdrop-filter:blur(' + S.glassBlur + 'px);backdrop-filter:blur(' + S.glassBlur + 'px)}';
-    }
-
-    if (S.scrollbars) css += '*{scrollbar-width:thin;scrollbar-color:' + p.accent + ' transparent}';
-    css += cursorCss();
-
-    if (S.compactSidebar) {
-      css += '.side .brand{font-size:0;justify-content:center;padding:0}.side .nav a{justify-content:center;padding:0}';
-      css += '.side .nav a span,.side .me span:last-child{display:none}.side .me{padding:6px;justify-content:center}';
-    }
-    if (S.noLift) css += '.tile:hover .lift,.feature:hover{transform:none!important}';
-    if (S.colorThumbs) css += '.art img,.feature-art,.feature-bg{filter:none!important}';
-    if (S.hideNames) css += '.cell .name{display:none!important}';
-    if (S.hideLive) css += '.live{display:none!important}';
-    if (S.hideStats) css += '.stats{display:none!important}';
-    if (S.hideStage) css += '.stage,.stage-art{display:none!important}';
-    if (S.hideNew) css += '#new-sec{display:none!important}';
-    if (S.hidePopular) css += '#popular-sec{display:none!important}';
-
-    if (S.cardSize === 'large') {
-      css += ':root{--cols:6!important}@media(max-width:1280px){:root{--cols:5!important}}@media(max-width:1100px){:root{--cols:4!important}}@media(max-width:760px){:root{--cols:3!important}}@media(max-width:640px){:root{--cols:2!important}}';
-    } else if (S.cardSize === 'small') {
-      css += ':root{--cols:11!important}@media(max-width:1600px){:root{--cols:10!important}}@media(max-width:1280px){:root{--cols:8!important}}@media(max-width:1100px){:root{--cols:7!important}}@media(max-width:760px){:root{--cols:5!important}}@media(max-width:640px){:root{--cols:4!important}}';
-    }
-
-    if (S.chatCompact) css += '.gv-chat-log{gap:10px!important;padding:14px 18px!important}.gv-msg-head{margin-bottom:0!important}.gv-msg-body{font-size:14px!important;line-height:1.45!important}';
-    if (S.chatHideTimes) css += '.gv-msg-time{display:none!important}';
-
-    if (S.reduceMotion) css += '*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}';
-    if (S.underlineLinks) css += 'a{text-decoration:underline!important}';
-    if (S.bigFocus) css += ':focus-visible{outline:3px solid ' + p.accent + '!important;outline-offset:3px!important}';
-    if (S.highContrast) css += '.art::after,.feature{box-shadow:inset 0 0 0 2px rgba(' + (p.mode === 'dark' ? '255,255,255' : '0,0,0') + ',.5)!important}';
-
-    return css;
-  }
-
-  /* ---------------------------------------------------------
-     FONT LOADING
-     --------------------------------------------------------- */
-  function ensureFont() {
-    var key = S.dyslexia ? 'atkinson' : S.font;
-    var f = FONTS[key];
-    var id = 'sz-font';
-    var old = document.getElementById(id);
-    if (!f || !f.g) { if (old) old.remove(); return; }
-    var href = 'https://fonts.googleapis.com/css2?family=' + f.g + '&display=swap';
-    if (old && old.getAttribute('href') === href) return;
-    if (old) old.remove();
-    var l = document.createElement('link');
-    l.id = id; l.rel = 'stylesheet'; l.href = href;
-    document.head.appendChild(l);
-  }
-
-  /* ---------------------------------------------------------
-     BACKGROUND LAYER, CURSOR GLOW
-     --------------------------------------------------------- */
-  var bgEl = null, bgDim = null, glowEl = null;
-
-  function ensureDom() {
-    if (!document.body) return false;
-    if (!bgEl || !bgEl.isConnected) {
-      bgEl = document.createElement('div');
-      bgEl.id = 'sz-bg';
-      bgEl.setAttribute('aria-hidden', 'true');
-      bgEl.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;display:none';
-      bgDim = document.createElement('div');
-      bgDim.style.cssText = 'position:absolute;inset:0';
-      bgEl.appendChild(bgDim);
-      document.body.insertBefore(bgEl, document.body.firstChild);
-    }
-    if (!glowEl || !glowEl.isConnected) {
-      glowEl = document.createElement('div');
-      glowEl.id = 'sz-glow';
-      glowEl.setAttribute('aria-hidden', 'true');
-      glowEl.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;display:none;border-radius:50%;will-change:transform';
-      document.body.appendChild(glowEl);
-    }
-    if (!fxCv || !fxCv.isConnected) {
-      fxCv = document.createElement('canvas');
-      fxCv.id = 'sz-fx';
-      fxCv.setAttribute('aria-hidden', 'true');
-      fxCv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
-      fxCx = fxCv.getContext('2d');
-      document.body.insertBefore(fxCv, bgEl.nextSibling);
-    }
-    return true;
-  }
-
-  function applyBg() {
-    if (!ensureDom()) return;
-    var t = S.bgType;
-    if (t === 'theme') { bgEl.style.display = 'none'; return; }
-    bgEl.style.display = 'block';
-    bgEl.style.filter = '';
-    bgEl.style.inset = '0';
-    bgEl.style.transform = '';
-    bgDim.style.background = 'transparent';
-    if (t === 'color') {
-      bgEl.style.background = S.bgColor;
-    } else if (t === 'gradient') {
-      bgEl.style.background = (GRADIENTS[S.bgGradient] || GRADIENTS.aurora)[1];
-    } else if (t === 'image' && S.bgImage) {
-      bgEl.style.background = 'url("' + String(S.bgImage).replace(/"/g, '%22') + '") center/cover no-repeat';
-      if (S.bgBlur > 0) { bgEl.style.filter = 'blur(' + S.bgBlur + 'px)'; bgEl.style.inset = '-' + (S.bgBlur * 2) + 'px'; }
-      bgDim.style.background = 'rgba(0,0,0,' + (S.bgDim / 100) + ')';
+    /* background */
+    var b = s.bgfx, accRgb = rgbOf(pal.c.accent);
+    css.push('body{background:transparent!important}');
+    if (b.style === 'glow') {
+      css.push('html{background:radial-gradient(110% 55% at 50% -12%,rgba(var(--wash),.08),transparent 62%) fixed,var(--bg)!important}');
     } else {
-      bgEl.style.display = 'none';
+      css.push('html{background:var(--bg)!important}');
     }
-  }
-
-  var mx = -999, my = -999, glowRaf = 0, glowBound = false;
-  function glowMove(e) { mx = e.clientX; my = e.clientY; if (!glowRaf) glowRaf = requestAnimationFrame(glowPaint); }
-  function glowPaint() {
-    glowRaf = 0;
-    if (!glowEl) return;
-    glowEl.style.transform = 'translate(' + (mx - S.glowSize / 2) + 'px,' + (my - S.glowSize / 2) + 'px)';
-  }
-  function applyGlow() {
-    if (!ensureDom()) return;
-    if (!S.cursorGlow) { glowEl.style.display = 'none'; return; }
-    glowEl.style.display = 'block';
-    glowEl.style.width = glowEl.style.height = S.glowSize + 'px';
-    glowEl.style.background = 'radial-gradient(circle,' + rgba(pal.accent, 0.22) + ',transparent 65%)';
-    if (!glowBound) { glowBound = true; addEventListener('mousemove', glowMove, { passive: true }); }
-    glowPaint();
-  }
-
-  /* ---------------------------------------------------------
-     PARTICLE EFFECTS
-     --------------------------------------------------------- */
-  var fxCv = null, fxCx = null, W = 0, H = 0, dpr = 1, parts = [], fxRaf = 0, fxKey = '', fxCol = '255,255,255';
-  var MATRIX = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
-
-  var FXCOL = {
-    dark:  { snow: null, rain: '174,194,224', stars: '255,255,255', fireflies: '255,226,110', bubbles: '150,210,255', petals: '255,183,197', embers: '255,140,60', matrix: '0,255,106' },
-    light: { snow: null, rain: '70,100,150',   stars: '60,70,110',   fireflies: '170,130,0',   bubbles: '60,130,200',  petals: '230,110,150', embers: '220,90,20', matrix: '0,140,60' }
-  };
-
-  function fxActive() { return S.fxOn && !S.reduceMotion && S.fx !== 'none' && !document.hidden; }
-
-  function fxCount() {
-    var a = W * H, d = S.fxDensity, n = 0;
-    switch (S.fx) {
-      case 'snow': n = a / 5200 * d; break;
-      case 'rain': n = a / 9000 * d; break;
-      case 'stars': n = a / 6000 * d; break;
-      case 'fireflies': n = a / 42000 * d; break;
-      case 'bubbles': n = a / 26000 * d; break;
-      case 'petals': n = a / 30000 * d; break;
-      case 'embers': n = a / 16000 * d; break;
-      case 'matrix': n = W / 16 * d * 0.6; break;
+    var pseudo = 'html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;';
+    if (b.style === 'aurora') {
+      css.push(pseudo + 'inset:-20%;background:radial-gradient(40% 40% at 20% 30%,rgba(' + accRgb + ',.35),transparent 70%),radial-gradient(35% 35% at 80% 20%,rgba(' + rgbOf(mix(pal.c.accent, '#4da3ff', .6)) + ',.28),transparent 70%),radial-gradient(45% 45% at 60% 85%,rgba(' + rgbOf(mix(pal.c.accent, '#c77dff', .6)) + ',.25),transparent 70%);filter:blur(30px);animation:sz-aur 22s ease-in-out infinite alternate}');
+      css.push('@keyframes sz-aur{to{transform:translate3d(4%,3%,0) rotate(8deg) scale(1.08)}}');
+    } else if (b.style === 'grid') {
+      css.push(pseudo + 'background-image:linear-gradient(rgba(var(--wash),.06) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--wash),.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(80% 70% at 50% 30%,#000,transparent);mask-image:radial-gradient(80% 70% at 50% 30%,#000,transparent)}');
+    } else if (b.style === 'dots') {
+      css.push(pseudo + 'background-image:radial-gradient(rgba(var(--wash),.16) 1.2px,transparent 1.5px);background-size:26px 26px}');
+    } else if (b.style === 'image' && b.image) {
+      var d = clamp(b.dim, 0, 95) / 100, bl = clamp(b.blur, 0, 30);
+      css.push(pseudo + 'inset:' + (bl ? -bl * 2 : 0) + 'px;background:linear-gradient(rgba(' + rgbOf(pal.c.bg) + ',' + d + '),rgba(' + rgbOf(pal.c.bg) + ',' + d + ')),url("' + safeUrl(b.image) + '") center/cover no-repeat;filter:blur(' + bl + 'px)}');
     }
-    return Math.max(8, Math.min(900, Math.round(n)));
-  }
+    css.push('#snow{display:none!important}');   // the old built-in snow canvas; the engine draws particles now
 
-  function make(i, n, init) {
-    var e = S.fx, sz = S.fxSize, hx = (i + Math.random()) / n * W, r;
-    switch (e) {
-      case 'snow':
-        r = 0.7 + Math.pow(Math.random(), 2) * 2.6;
-        return { hx: hx, x: hx, y: init ? Math.random() * H : -10 - Math.random() * 40, r: r * sz, v: 0.3 + r * 0.3, s: Math.random() * 6.28, d: 0.3 + Math.random() * 0.7, amp: 14 + Math.random() * 34 };
-      case 'rain':
-        return { x: hx, y: init ? Math.random() * H : -30, len: (10 + Math.random() * 16) * sz, v: 11 + Math.random() * 9, a: 0.25 + Math.random() * 0.4 };
-      case 'stars':
-        return { x: Math.random() * W, y: Math.random() * H, r: (0.4 + Math.random() * 1.3) * sz, s: Math.random() * 6.28, d: 0.01 + Math.random() * 0.03 };
-      case 'fireflies':
-        return { x: Math.random() * W, y: Math.random() * H, r: (6 + Math.random() * 8) * sz, s: Math.random() * 6.28, t: Math.random() * 6.28, d: 0.2 + Math.random() * 0.6 };
-      case 'bubbles':
-        r = (3 + Math.random() * 12) * sz;
-        return { hx: hx, x: hx, y: init ? Math.random() * H : H + r + Math.random() * 60, r: r, v: 0.3 + Math.random() * 0.8, s: Math.random() * 6.28, d: 0.4 + Math.random() * 0.6, amp: 8 + Math.random() * 22 };
-      case 'petals':
-        r = (3 + Math.random() * 3) * sz;
-        return { hx: hx, x: hx, y: init ? Math.random() * H : -12, r: r, v: 0.5 + Math.random() * 0.8, s: Math.random() * 6.28, d: 0.4 + Math.random() * 0.8, amp: 20 + Math.random() * 50, rot: Math.random() * 6.28 };
-      case 'embers':
-        r = (0.8 + Math.random() * 2) * sz;
-        return { hx: hx, x: hx, y: init ? Math.random() * H : H + 10, r: r, v: 0.6 + Math.random() * 1.2, s: Math.random() * 6.28, d: 0.5 + Math.random(), amp: 10 + Math.random() * 30 };
-      case 'matrix':
-        var fs = 15 * sz, len = 8 + Math.floor(Math.random() * 14), c = [], k;
-        for (k = 0; k < len; k++) c.push(MATRIX.charAt(Math.floor(Math.random() * MATRIX.length)));
-        return { x: (i + 0.5) / n * W, y: init ? Math.random() * H : -Math.random() * H, v: 2 + Math.random() * 4, len: len, c: c, fs: fs };
+    /* font */
+    var f = FONTS[s.font.family] || FONTS.archivo;
+    css.push('body,button,input,textarea,select{font-family:' + f.stack + '!important}');
+    var sc = clamp(s.font.scale, 80, 130) / 100;
+    if (sc !== 1) css.push('body{zoom:' + sc + ';min-height:calc(100vh / ' + sc + ')}');
+
+    /* corners */
+    var R = { sharp: [3, 6, 4], square: [8, 12, 8], round: [24, 32, 999] }[u.radius];
+    if (R) {
+      css.push('.art,.lift,.tile,.feature,.lb-thumb,.pick .art{border-radius:' + R[0] + 'px!important}');
+      css.push('.pod,.panel,.modal-box,.pick,.gv-chat,.gv-chat-input-wrap{border-radius:' + R[1] + 'px!important}');
+      css.push('.btn,.pill,.chip,.search,.sort,.sort button,.lb-tab,.gv-chat-pill,.gv-chat-send,.field,.gv-chat-search{border-radius:' + R[2] + 'px!important}');
     }
-    return { x: 0, y: 0 };
+
+    /* density, columns, sidebar, width */
+    if (u.density === 'compact') css.push(':root:root:root{--gap:16px}.section{margin-top:36px}#home{margin-top:32px}');
+    if (u.density === 'roomy')   css.push(':root:root:root{--gap:36px}.section{margin-top:76px}#home{margin-top:64px}');
+    if (u.cols > 0) css.push('@media(min-width:901px){:root:root:root{--cols:' + clamp(u.cols, 2, 12) + '}}');
+    if (u.sidebar === 'icons') {
+      css.push('@media(min-width:901px){.side{width:84px!important;padding-right:0!important}.main{margin-left:84px!important}.nav a span,.me>span:last-child{display:none!important}.brand{font-size:0!important;justify-content:center}.nav a{justify-content:center;padding:0!important}.me{padding:6px!important;justify-content:center}}');
+    } else if (u.sidebar === 'hidden') {
+      css.push('.side{display:none!important}.main{margin-left:0!important}');
+    }
+    if (u.width === 'boxed') css.push('.top,.stage,.content,.foot-in{max-width:1300px}');
+
+    /* show / hide */
+    if (!u.names)      css.push('.cell .name{display:none!important}');
+    if (!u.live)       css.push('.live{display:none!important}');
+    if (u.colorThumbs) css.push('.art img,.feature-art{filter:none!important}');
+    if (!u.hover)      css.push('.tile:hover .lift,.feature:hover{transform:none!important}');
+    if (!u.stage)      css.push('.stage,.stage-art{display:none!important}#home{margin-top:24px}');
+    if (!u.newRow)     css.push('#new-sec{display:none!important}');
+    if (!u.starredRow) css.push('#starred-sec{display:none!important}');
+    if (!u.popularRow) css.push('#popular-sec{display:none!important}');
+    if (!u.stats)      css.push('.stats{display:none!important}');
+
+    /* scrollbars */
+    if (u.scrollbar === 'thin')   css.push('*{scrollbar-width:thin}');
+    if (u.scrollbar === 'hidden') css.push('html,*{scrollbar-width:none}::-webkit-scrollbar{display:none}');
+
+    /* accessibility */
+    if (u.highContrast) css.push(':focus-visible{outline:3px solid var(--red)!important;outline-offset:3px}');
+    if (u.reduceMotion) css.push('*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}');
+
+    return css.join('\n');
   }
 
-  function fxResize() {
-    if (!fxCv) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    fxCv.width = W * dpr; fxCv.height = H * dpr;
-    fxCx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    fxKey = '';
-    fxBuild();
+  var styleEl = D.createElement('style');
+  styleEl.id = 'sz-theme-css';
+  (D.head || root).appendChild(styleEl);
+
+  var fontLinks = {};
+  function loadFont(id) {
+    var f = FONTS[id];
+    if (!f || !f.google || fontLinks[id]) return;
+    var l = D.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + f.google + '&display=swap';
+    (D.head || root).appendChild(l);
+    fontLinks[id] = 1;
+  }
+
+  /* =====================================================
+     PARTICLES
+     ===================================================== */
+  var FX = { c: null, x: null, p: [], raf: 0, W: 0, H: 0, dpr: 1, key: '', col: '247,249,251' };
+  var MULT = { snow: 1, flakes: .25, stars: .5, rain: .9, bubbles: .2, fireflies: .12, embers: .35, confetti: .3, hearts: .15 };
+
+  function fxWanted() {
+    return cur.fx.on && cur.fx.type !== 'none' && !cur.ui.reduceMotion &&
+      !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function fxMake(type, hx, init) {
+    var R = Math.random, sz = cur.fx.size / 100;
+    var p = { hx: hx, x: hx, y: init ? R() * FX.H : -20, s: R() * 6.28, d: .3 + R() * .7, amp: 14 + R() * 34, a: R(), rot: R() * 6.28, vr: (R() - .5) * .1 };
+    var rises = type === 'bubbles' || type === 'embers' || type === 'hearts';
+    if (!init && rises) p.y = FX.H + 20;
+    switch (type) {
+      case 'rain':      p.r = .6 + R() * .8; p.v = 9 + R() * 8; p.len = 10 + R() * 16; break;
+      case 'stars':     p.r = (.6 + R() * 1.6) * sz; p.v = 0; p.y = R() * FX.H; p.tw = .01 + R() * .03; break;
+      case 'bubbles':   p.r = (3 + R() * 10) * sz; p.v = .3 + R() * .8; break;
+      case 'fireflies': p.r = (1.4 + R() * 2.2) * sz; p.v = 0; p.x = R() * FX.W; p.y = R() * FX.H; p.vx = (R() - .5) * .6; p.vy = (R() - .5) * .6; break;
+      case 'embers':    p.r = (.8 + R() * 2) * sz; p.v = .5 + R() * 1.2; break;
+      case 'confetti':  p.r = (3 + R() * 4) * sz; p.v = .8 + R() * 1.4; p.hue = Math.floor(R() * 360); break;
+      case 'hearts':    p.r = (7 + R() * 10) * sz; p.v = .4 + R() * .9; break;
+      case 'flakes':    p.r = (6 + R() * 10) * sz; p.v = .35 + R() * .7; break;
+      default:          p.r = (.7 + Math.pow(R(), 2) * 2.6) * sz; p.v = .3 + (p.r / sz) * .3;
+    }
+    return p;
   }
 
   function fxBuild() {
-    var key = [S.fx, S.fxDensity, S.fxSize, W, H].join('|');
-    if (key === fxKey) return;
-    fxKey = key;
-    var n = fxCount(), i;
-    parts = [];
-    for (i = 0; i < n; i++) parts.push(make(i, n, true));
+    var f = cur.fx, n = Math.round(clamp(FX.W * FX.H / 5200, 120, 420) * (MULT[f.type] || 1) * f.count / 100);
+    n = clamp(n, 6, 1000);
+    var lanes = [], i, j, t;
+    for (i = 0; i < n; i++) lanes.push(i);
+    for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = lanes[i]; lanes[i] = lanes[j]; lanes[j] = t; }
+    FX.p = lanes.map(function (l) { return fxMake(f.type, (l + Math.random()) / n * FX.W, true); });
   }
 
-  function fxColor() {
-    if (S.fxColor) return rgbStr(S.fxColor);
-    var set = FXCOL[pal.mode] || FXCOL.dark;
-    return set[S.fx] || pal.snow;
+  function fxResize() {
+    if (!FX.c) return;
+    FX.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    FX.W = innerWidth; FX.H = innerHeight;
+    FX.c.width = FX.W * FX.dpr; FX.c.height = FX.H * FX.dpr;
+    FX.x.setTransform(FX.dpr, 0, 0, FX.dpr, 0, 0);
+    fxBuild();
   }
 
   function fxFrame() {
-    var x = fxCx, sp = S.fxSpeed, e = S.fx, col = fxCol, i, p, a, g, k;
+    var f = cur.fx, x = FX.x, sp = f.speed / 100, w = f.wind / 100, op = f.opacity / 100, col = FX.col, W = FX.W, H = FX.H;
     x.clearRect(0, 0, W, H);
-    if (e === 'matrix') x.font = 'bold ' + (15 * S.fxSize) + 'px monospace';
-    for (i = 0; i < parts.length; i++) {
-      p = parts[i];
-      switch (e) {
-        case 'snow':
-          p.y += p.v * sp; p.s += 0.012 * p.d * sp; p.x = p.hx + Math.sin(p.s) * p.amp;
-          if (p.y > H + 10) { p.y = -10; p.s = Math.random() * 6.28; }
-          x.beginPath(); x.fillStyle = 'rgba(' + col + ',' + (0.4 + Math.min(p.r, 3.3) / 3.3 * 0.5).toFixed(2) + ')';
-          x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
-          break;
+    for (var i = 0; i < FX.p.length; i++) {
+      var p = FX.p[i], a;
+      switch (f.type) {
         case 'rain':
-          p.y += p.v * sp; p.x -= p.v * sp * 0.12;
-          if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
-          x.beginPath(); x.strokeStyle = 'rgba(' + col + ',' + p.a.toFixed(2) + ')'; x.lineWidth = 1;
-          x.moveTo(p.x, p.y); x.lineTo(p.x - p.len * 0.12, p.y + p.len); x.stroke();
-          break;
+          p.y += p.v * sp; p.x += w * 6 * sp + 1.2 * sp * 0;
+          if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+          if (p.x > W + 20) p.x = -10; if (p.x < -20) p.x = W + 10;
+          x.strokeStyle = 'rgba(' + col + ',' + (.25 * op).toFixed(2) + ')'; x.lineWidth = p.r;
+          x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - w * 6, p.y - p.len); x.stroke();
+          continue;
         case 'stars':
-          p.s += p.d * sp; a = 0.25 + 0.75 * Math.abs(Math.sin(p.s));
-          x.beginPath(); x.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')'; x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
-          break;
+          p.s += p.tw * sp; a = (.35 + .65 * Math.abs(Math.sin(p.s))) * op;
+          x.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')';
+          x.beginPath(); x.arc(p.hx, p.y, p.r, 0, 6.283); x.fill();
+          continue;
         case 'fireflies':
-          p.t += 0.015 * sp * p.d; p.s += (Math.random() - 0.5) * 0.12;
-          p.x += Math.cos(p.s) * 0.5 * p.d * sp; p.y += Math.sin(p.s) * 0.5 * p.d * sp;
-          if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
-          if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
-          a = 0.2 + 0.7 * Math.abs(Math.sin(p.t));
-          g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          p.s += .03 * sp; p.x += (p.vx + Math.sin(p.s) * .4) * sp; p.y += (p.vy + Math.cos(p.s * .8) * .4) * sp;
+          if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+          a = (.25 + .75 * Math.abs(Math.sin(p.s * .7))) * op;
+          var g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
           g.addColorStop(0, 'rgba(' + col + ',' + a.toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
-          x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
-          break;
-        case 'bubbles':
-          p.y -= p.v * sp; p.s += 0.02 * p.d * sp; p.x = p.hx + Math.sin(p.s) * p.amp;
-          if (p.y < -p.r - 10) p.y = H + p.r + 10;
-          x.beginPath(); x.strokeStyle = 'rgba(' + col + ',0.45)'; x.lineWidth = 1.2; x.arc(p.x, p.y, p.r, 0, 6.283); x.stroke();
-          x.beginPath(); x.fillStyle = 'rgba(' + col + ',0.12)'; x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
-          x.beginPath(); x.fillStyle = 'rgba(255,255,255,0.35)'; x.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, Math.max(1, p.r * 0.18), 0, 6.283); x.fill();
-          break;
-        case 'petals':
-          p.y += p.v * sp; p.s += 0.015 * p.d * sp; p.rot += 0.02 * sp; p.x = p.hx + Math.sin(p.s) * p.amp;
-          if (p.y > H + 12) { p.y = -12; p.s = Math.random() * 6.28; }
-          x.save(); x.translate(p.x, p.y); x.rotate(p.rot);
-          x.fillStyle = 'rgba(' + col + ',0.8)'; x.beginPath(); x.ellipse(0, 0, p.r * 1.6, p.r, 0, 0, 6.283); x.fill();
-          x.restore();
-          break;
-        case 'embers':
-          p.y -= p.v * sp; p.s += 0.03 * p.d * sp; p.x = p.hx + Math.sin(p.s) * p.amp;
-          if (p.y < -10) { p.y = H + 10; p.s = Math.random() * 6.28; }
-          a = 0.3 + 0.6 * Math.abs(Math.sin(p.s * 2));
-          x.beginPath(); x.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')'; x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
-          break;
-        case 'matrix':
-          p.y += p.v * sp;
-          if (Math.random() < 0.05) p.c[Math.floor(Math.random() * p.len)] = MATRIX.charAt(Math.floor(Math.random() * MATRIX.length));
-          for (k = 0; k < p.len; k++) {
-            var cy = p.y - k * p.fs;
-            if (cy < -p.fs || cy > H + p.fs) continue;
-            x.fillStyle = k === 0 ? 'rgba(255,255,255,0.95)' : 'rgba(' + col + ',' + ((1 - k / p.len) * 0.8).toFixed(2) + ')';
-            x.fillText(p.c[k], p.x, cy);
-          }
-          if (p.y - p.len * p.fs > H) { p.y = -Math.random() * H * 0.3; p.v = 2 + Math.random() * 4; }
-          break;
+          x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r * 6, 0, 6.283); x.fill();
+          continue;
+      }
+
+      // drifting sideways keeps the particles evenly spread across the whole width
+      p.hx += w * (.8 + p.d) * sp; if (p.hx > W + 30) p.hx -= W + 60; if (p.hx < -30) p.hx += W + 60;
+      p.s += .012 * p.d * sp;
+      p.x = p.hx + Math.sin(p.s) * p.amp;
+
+      var rises = f.type === 'bubbles' || f.type === 'embers' || f.type === 'hearts';
+      p.y += (rises ? -p.v : p.v) * sp;
+      if (!rises && p.y > H + 20) { p.y = -20; p.s = Math.random() * 6.28; }
+      if (rises && p.y < -30) { p.y = H + 20; p.s = Math.random() * 6.28; }
+
+      a = (.4 + p.r / 3.3 * .5) * op; if (a > 1) a = 1;
+      if (f.type === 'snow') {
+        x.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
+      } else if (f.type === 'bubbles') {
+        x.strokeStyle = 'rgba(' + col + ',' + (.5 * op).toFixed(2) + ')'; x.lineWidth = 1.2;
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.stroke();
+      } else if (f.type === 'embers') {
+        x.fillStyle = 'rgba(255,' + (140 + Math.floor(p.a * 80)) + ',60,' + (.75 * op).toFixed(2) + ')';
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
+      } else if (f.type === 'confetti') {
+        p.rot += p.vr * sp; x.save(); x.translate(p.x, p.y); x.rotate(p.rot);
+        x.fillStyle = 'hsla(' + p.hue + ',85%,62%,' + (.85 * op).toFixed(2) + ')'; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore();
+      } else {                                           // flakes + hearts (text glyphs)
+        p.rot += p.vr * .3 * sp; x.save(); x.translate(p.x, p.y); x.rotate(p.rot);
+        x.fillStyle = f.type === 'hearts' ? 'rgba(255,90,140,' + (.8 * op).toFixed(2) + ')' : 'rgba(' + col + ',' + a.toFixed(2) + ')';
+        x.font = Math.round(p.r * 1.6) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(f.type === 'hearts' ? '\u2665' : '\u2744', 0, 0); x.restore();
       }
     }
-    fxRaf = requestAnimationFrame(fxFrame);
+    FX.raf = requestAnimationFrame(fxFrame);
   }
 
-  function applyFx() {
-    if (!ensureDom() || !fxCv) return;
-    var active = fxActive();
-    fxCv.style.display = active ? 'block' : 'none';
-    window.szFxOwned = true;
-    if (!active) {
-      if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
-      if (fxCx) fxCx.clearRect(0, 0, W, H);
+  function fxStop() { cancelAnimationFrame(FX.raf); FX.raf = 0; }
+
+  function fxApply(pal) {
+    if (!D.body) return;
+    if (!fxWanted()) {
+      fxStop();
+      if (FX.c) { FX.x.clearRect(0, 0, FX.W, FX.H); FX.c.style.display = 'none'; }
       return;
     }
-    if (!W) { W = innerWidth; H = innerHeight; fxResize(); }
-    fxCol = fxColor();
-    fxBuild();
-    if (!fxRaf) fxRaf = requestAnimationFrame(fxFrame);
-  }
-
-  addEventListener('resize', function () { if (fxCv) fxResize(); });
-  document.addEventListener('visibilitychange', function () { applyFx(); cloakApply(); });
-
-  /* ---------------------------------------------------------
-     TAB CLOAK + ABOUT:BLANK + PANIC KEY
-     --------------------------------------------------------- */
-  var origTitle = '', origIcons = null, applying = false, obs = null;
-
-  function cloakWanted() {
-    if (!S.cloakOn) return null;
-    if (S.cloakMode === 'away' && !document.hidden) return null;
-    var c = CLOAKS[S.cloakPreset] || CLOAKS.classroom;
-    if (S.cloakPreset === 'custom') return { title: S.cloakTitle || 'Document', icon: S.cloakIcon };
-    return c;
-  }
-
-  function setIcon(url) {
-    document.querySelectorAll('link[rel~="icon"]').forEach(function (l) { l.remove(); });
-    if (url) {
-      var l = document.createElement('link');
-      l.rel = 'icon'; l.href = url;
-      document.head.appendChild(l);
+    if (!FX.c) {
+      FX.c = D.createElement('canvas');
+      FX.c.id = 'sz-fx';
+      FX.c.setAttribute('aria-hidden', 'true');
+      FX.c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+      root.appendChild(FX.c);
+      FX.x = FX.c.getContext('2d');
+      addEventListener('resize', fxResize);
+      D.addEventListener('visibilitychange', function () { if (D.hidden) fxStop(); else if (fxWanted() && !FX.raf) FX.raf = requestAnimationFrame(fxFrame); });
+      FX.key = '';
     }
+    FX.c.style.display = '';
+    FX.col = pal.snow;
+    var key = [cur.fx.type, cur.fx.count, cur.fx.size].join('|');
+    if (key !== FX.key) { FX.key = key; fxResize(); }
+    if (!FX.raf && !D.hidden) FX.raf = requestAnimationFrame(fxFrame);
   }
 
-  function cloakApply() {
-    if (!document.head || !document.body && document.readyState === 'loading') return;
-    if (origIcons === null) {
-      origTitle = document.title;
-      origIcons = Array.prototype.map.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { return l.getAttribute('href'); });
-    }
-    applying = true;
-    var w = cloakWanted();
-    if (w) {
-      if (document.title !== w.title) document.title = w.title;
-      setIcon(w.icon);
+  /* =====================================================
+     TAB CLOAK
+     ===================================================== */
+  var orig = { title: null, icon: null, iconEl: null };
+
+  function cloakData() {
+    var c = cur.cloak, p = CLOAK[c.preset];
+    return { title: c.title || (p && p.title) || '', icon: c.icon || (p && p.icon) || '' };
+  }
+  function iconEl() {
+    if (orig.iconEl) return orig.iconEl;
+    var el = D.querySelector('link[rel~="icon"]');
+    if (!el) { el = D.createElement('link'); el.rel = 'icon'; (D.head || root).appendChild(el); }
+    orig.iconEl = el; orig.icon = el.getAttribute('href');
+    return el;
+  }
+  function applyCloak() {
+    if (orig.title === null) orig.title = D.title;
+    var c = cur.cloak, d = cloakData();
+    var active = c.tab && (d.title || d.icon) && (!c.onlyBlur || D.hidden || !D.hasFocus());
+    var el = iconEl();
+    if (active) {
+      if (d.title) D.title = d.title;
+      if (d.icon) el.setAttribute('href', d.icon);
     } else {
-      if (document.title !== origTitle) document.title = origTitle;
-      setIcon(null);
-      origIcons.forEach(function (h) { var l = document.createElement('link'); l.rel = 'icon'; l.href = h; document.head.appendChild(l); });
+      D.title = orig.title;
+      if (orig.icon !== null) el.setAttribute('href', orig.icon); else el.removeAttribute('href');
     }
-    if (obs) obs.takeRecords();
-    applying = false;
   }
+  D.addEventListener('visibilitychange', applyCloak);
+  addEventListener('blur', applyCloak);
+  addEventListener('focus', applyCloak);
 
-  function watchTitle() {
-    if (obs || !window.MutationObserver || !document.head) return;
-    obs = new MutationObserver(function () {
-      if (applying) return;
-      var w = cloakWanted();
-      if (w && document.title !== w.title) cloakApply();
-      else if (!w && origIcons !== null && document.title !== origTitle) origTitle = document.title;
-    });
-    obs.observe(document.head, { childList: true, subtree: true, characterData: true });
-  }
-
-  function cloakInfo() {
-    var c = CLOAKS[S.cloakPreset] || CLOAKS.classroom;
-    if (S.cloakPreset === 'custom') return { title: S.cloakTitle || document.title, icon: S.cloakIcon };
-    return c;
-  }
-
-  /* Opens this site inside an about:blank tab so the address bar and history never show it. */
-  function launchBlank(target) {
-    var url;
-    try { url = new URL(target || 'index.html', location.href).href; } catch (e) { return null; }
-    var w = null;
-    try { w = window.open('about:blank', '_blank'); } catch (e) {}
-    if (!w) return null;
-    var info = S.cloakOn ? cloakInfo() : { title: document.title, icon: '' };
-    try {
-      var d = w.document;
-      d.open();
-      d.write('<!doctype html><html><head><meta charset="utf-8"><title></title></head><body></body></html>');
-      d.close();
-      d.title = info.title || 'Document';
-      if (info.icon) {
-        var l = d.createElement('link');
-        l.rel = 'icon'; l.href = info.icon;
-        d.head.appendChild(l);
-      }
-      d.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:#000';
-      var f = d.createElement('iframe');
-      f.src = url;
-      f.setAttribute('allow', 'fullscreen; autoplay; gamepad; clipboard-write');
-      f.setAttribute('allowfullscreen', '');
-      f.style.cssText = 'border:0;width:100%;height:100%;display:block';
-      d.body.appendChild(f);
-      localStorage.setItem('sz.blankAt', String(Date.now()));
-    } catch (e) { console.error('[Snowballz cloak]', e); }
-    return w;
-  }
-
-  function panic() {
-    var url = S.panicUrl || 'https://classroom.google.com';
-    try { window.top.location.replace(url); } catch (e) { location.replace(url); }
-  }
-
-  function comboOf(e) {
-    var parts = [];
-    if (e.ctrlKey) parts.push('Ctrl');
-    if (e.altKey) parts.push('Alt');
-    if (e.shiftKey) parts.push('Shift');
-    if (e.metaKey) parts.push('Meta');
-    var code = e.code || e.key;
-    if (/^(Control|Shift|Alt|Meta)(Left|Right)?$/.test(code)) return '';
-    parts.push(code);
-    return parts.join('+');
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (!S.panicKey || e.repeat) return;
-    if (comboOf(e) === S.panicKey) { e.preventDefault(); panic(); }
-  }, true);
-
+  /* leave-page prompt */
   addEventListener('beforeunload', function (e) {
-    if (S.antiClose && !window.szAllowLeave) { e.preventDefault(); e.returnValue = ''; return ''; }
+    if (cur.cloak.confirmLeave) { e.preventDefault(); e.returnValue = ''; return ''; }
   });
 
-  function maybeAutoBlank() {
-    if (!S.blankAuto || window.top !== window) return;
-    var last = Number(localStorage.getItem('sz.blankAt') || 0);
-    if (Date.now() - last < 10000) return;
-
-    function go() {
-      window.szAllowLeave = true;
-      location.replace(S.blankRedirect || 'https://classroom.google.com');
-    }
-    var w = launchBlank('index.html');
-    if (w) { go(); return; }
-
-    var ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#000;color:#fff;font:600 16px system-ui,sans-serif;text-align:center;cursor:pointer;padding:24px';
-    ov.innerHTML = '<div>Click anywhere to open in about:blank<br><small style="opacity:.65;font-weight:400">If nothing happens, allow pop-ups for this site.</small></div>';
-    ov.addEventListener('click', function () {
-      var w2 = launchBlank('index.html');
-      if (w2) go(); else ov.firstChild.firstChild.nodeValue = 'Pop-ups are blocked. Allow them for this site, then click again.';
-    });
-    document.body.appendChild(ov);
-  }
-
-  /* ---------------------------------------------------------
-     APPLY EVERYTHING
-     --------------------------------------------------------- */
-  function apply() {
-    computePalette();
-    var root = document.documentElement;
-    Object.keys(pal.vars).forEach(function (k) { root.style.setProperty(k, pal.vars[k]); });
-    if (S.compactSidebar) root.style.setProperty('--side', '84px', 'important');
-    else root.style.removeProperty('--side');
-    root.dataset.theme = pal.mode;
-    root.style.colorScheme = pal.mode;
-    ensureStyle().textContent = buildCss();
-    ensureFont();
-    if (document.body) {
-      applyBg();
-      applyGlow();
-      applyFx();
-      cloakApply();
-    }
-  }
-
-  /* ---------------------------------------------------------
-     SUPABASE SYNC
-     --------------------------------------------------------- */
-  var client = null, pushTimer = 0, syncing = false, authBound = false;
-
-  function ensureLib(cb) {
-    if (window.supabase && window.supabase.createClient) { cb(); return; }
-    var s = document.createElement('script');
-    s.src = CDN; s.onload = cb; s.onerror = function () { setStatus('local', ''); };
-    document.head.appendChild(s);
-  }
-
-  function getClient() {
-    if (client) return client;
-    var ex = window.snowballzSupabase || window.spatiumSupabase;
-    if (ex) { client = ex; return client; }
-    if (window.supabase && window.supabase.createClient) {
-      client = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-      return client;
-    }
-    return null;
-  }
-
-  function userName(u) {
-    return (u.user_metadata && u.user_metadata.username) || (u.email || '').split('@')[0] || 'you';
-  }
-
-  function schedulePush() {
-    clearTimeout(pushTimer);
-    setStatus('saving');
-    pushTimer = setTimeout(push, 900);
-  }
-
-  async function currentSession() {
-    var c = getClient();
-    if (!c) return null;
-    try { var r = await c.auth.getSession(); return r.data && r.data.session; } catch (e) { return null; }
-  }
-
-  async function push() {
-    var c = getClient();
-    var session = await currentSession();
-    if (!c || !session) { status.user = ''; setStatus('local'); return; }
-    status.user = userName(session.user);
-    var res = await c.from('user_settings').upsert({
-      user_id: session.user.id,
-      data: Object.assign({}, S),
-      updated_at: new Date(S._t || Date.now()).toISOString()
-    });
-    if (res.error) {
-      console.error('[Snowballz settings] save failed:', res.error);
-      setStatus('error', res.error.message);
-    } else {
-      setStatus('cloud');
-    }
-  }
-
-  async function pull() {
-    if (syncing) return;
-    syncing = true;
+  /* about:blank launcher */
+  function launchBlank(target) {
+    var w = window.open('about:blank', '_blank');
+    if (!w) return false;
     try {
-      var c = getClient();
-      var session = await currentSession();
-      if (!c || !session) { status.user = ''; setStatus('local'); return; }
-      status.user = userName(session.user);
-
-      var res = await c.from('user_settings').select('data,updated_at').eq('user_id', session.user.id).maybeSingle();
-      if (res.error) { console.error('[Snowballz settings]', res.error); setStatus('error', res.error.message); return; }
-
-      if (res.data) {
-        var remoteT = Date.parse(res.data.updated_at) || 0;
-        if (remoteT > (S._t || 0)) {
-          S = Object.assign({}, DEFAULTS, res.data.data || {});
-          S._t = remoteT;
-          save(); apply(); emit();
-          setStatus('cloud');
-        } else if ((S._t || 0) > remoteT) {
-          await push();
-        } else {
-          setStatus('cloud');
-        }
-      } else if ((S._t || 0) > 0) {
-        await push();
-      } else {
-        setStatus('cloud');
-      }
-    } finally { syncing = false; }
+      var d = cloakData(), doc = w.document;
+      doc.title = (cur.cloak.tab && d.title) ? d.title : (D.title || 'Snowballz');
+      var href = (cur.cloak.tab && d.icon) ? d.icon : (iconEl().getAttribute('href') || '');
+      if (href) { var l = doc.createElement('link'); l.rel = 'icon'; l.href = href; doc.head.appendChild(l); }
+      doc.body.style.cssText = 'margin:0;background:#000';
+      var f = doc.createElement('iframe');
+      f.src = new URL(target || 'index.html', location.href).href;
+      f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+      f.setAttribute('allow', 'autoplay; fullscreen; gamepad');
+      doc.body.appendChild(f);
+    } catch (e) { return false; }
+    return true;
+  }
+  function launchAndLeave(target) {
+    var ok = launchBlank(target);
+    if (ok && cur.cloak.leave) { try { location.replace(cur.cloak.leave); } catch (e) {} }
+    return ok;
   }
 
-  function startSync() {
-    ensureLib(function () {
-      var c = getClient();
-      if (!c) return;
-      if (!authBound) {
-        authBound = true;
-        c.auth.onAuthStateChange(function (ev) {
-          if (ev === 'SIGNED_OUT') { status.user = ''; setStatus('local'); }
-          else if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') setTimeout(pull, 0);
-        });
-      }
-      pull();
+  function setupAutoBlank() {
+    if (root.hasAttribute('data-sz-no-auto')) return;
+    if (!cur.cloak.autoBlank || window.top !== window) return;
+    try { if (sessionStorage.getItem('sz.blanked') === '1') return; } catch (e) {}
+    function go() {
+      removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true);
+      try { sessionStorage.setItem('sz.blanked', '1'); } catch (e) {}
+      launchAndLeave(location.href);
+    }
+    addEventListener('pointerdown', go, true);
+    addEventListener('keydown', go, true);
+  }
+
+  /* panic key */
+  addEventListener('keydown', function (e) {
+    var p = cur.panic;
+    if (!p.on || !p.key) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k !== (p.key.length === 1 ? p.key.toLowerCase() : p.key)) return;
+    if (e.ctrlKey !== p.ctrl || e.altKey !== p.alt || e.shiftKey !== p.shift) return;
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (typing && !(p.ctrl || p.alt)) return;
+    e.preventDefault();
+    panicGo();
+  }, true);
+  function panicGo() {
+    var url = cur.panic.url || 'about:blank';
+    try { window.top.location.href = url; } catch (e) { location.href = url; }
+  }
+
+  /* =====================================================
+     APPLY
+     ===================================================== */
+  function applyAll() {
+    var pal = palette(cur);
+    styleEl.textContent = buildCss(cur, pal);
+    root.dataset.theme = pal.mode;
+    try { localStorage.setItem('sz.theme', pal.mode); } catch (e) {}
+    loadFont(cur.font.family);
+    applyCloak();
+    fxApply(pal);
+    return pal;
+  }
+  applyAll();   // runs in <head>, so there is no flash of the wrong theme
+
+  /* =====================================================
+     SUPABASE SYNC
+     ===================================================== */
+  var cloud = { client: null, promise: null, timer: 0, cbs: [], status: { state: 'local', msg: 'Saved on this device.' } };
+  function setStatus(state, msg) {
+    cloud.status = { state: state, msg: msg };
+    cloud.cbs.forEach(function (cb) { try { cb(cloud.status); } catch (e) {} });
+  }
+  function hasToken() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) return true;
+    } catch (e) {}
+    return false;
+  }
+  function loadLib() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = D.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = res; s.onerror = rej;
+      (D.head || root).appendChild(s);
     });
   }
-
-  /* ---------------------------------------------------------
-     EXPORT / IMPORT
-     --------------------------------------------------------- */
-  function exportJSON() {
-    var o = Object.assign({}, S); delete o._t;
-    return JSON.stringify(o, null, 2);
+  function client() {
+    if (cloud.client) return Promise.resolve(cloud.client);
+    var ex = window.snowballzSupabase || window.spatiumSupabase;
+    if (ex) { cloud.client = ex; return Promise.resolve(ex); }
+    if (!cloud.promise) cloud.promise = loadLib().then(function () {
+      cloud.client = window.snowballzSupabase || window.supabase.createClient(SUPA_URL, SUPA_KEY);
+      window.snowballzSupabase = window.snowballzSupabase || cloud.client;
+      return cloud.client;
+    });
+    return cloud.promise;
   }
-  function importJSON(text) {
-    var o = JSON.parse(text);
-    if (!o || typeof o !== 'object') throw new Error('Not a settings file.');
-    var clean = {};
-    Object.keys(o).forEach(function (k) { if (k in DEFAULTS && k !== '_t') clean[k] = o[k]; });
-    setMany(clean);
+  var LOCAL_MSG = 'Saved on this device. Sign in to sync it to your account.';
+
+  function doPush() {
+    return client().then(function (c) {
+      return c.auth.getSession().then(function (r) {
+        if (!(r.data && r.data.session)) { setStatus('local', LOCAL_MSG); return; }
+        setStatus('saving', 'Saving to your account…');
+        return c.rpc('sz_settings_save', { p_data: cur }).then(function (res) {
+          if (res.error) throw res.error;
+          setStatus('saved', 'Saved to your account.');
+        });
+      });
+    }).catch(function (e) { console.error('[Snowballz Settings]', e); setStatus('error', 'Could not save to your account: ' + (e.message || e)); });
+  }
+  function schedulePush() {
+    clearTimeout(cloud.timer);
+    if (!hasToken()) { setStatus('local', LOCAL_MSG); return; }
+    setStatus('saving', 'Saving…');
+    cloud.timer = setTimeout(doPush, 900);
+  }
+  function pull() {
+    if (!hasToken()) { setStatus('local', LOCAL_MSG); return Promise.resolve(); }
+    return client().then(function (c) {
+      return c.auth.getSession().then(function (r) {
+        if (!(r.data && r.data.session)) { setStatus('local', LOCAL_MSG); return; }
+        return c.rpc('sz_settings_get').then(function (res) {
+          if (res.error) throw res.error;
+          var remote = res.data && res.data.data;
+          if (remote && (remote._t || 0) > (cur._t || 0)) {
+            cur = merge(DEFAULTS, remote); persist(); applyAll(); emit('remote');
+            setStatus('saved', 'Loaded your saved settings.');
+          } else if ((cur._t || 0) > ((remote && remote._t) || 0)) {
+            return doPush();
+          } else {
+            setStatus('saved', 'Saved to your account.');
+          }
+        });
+      });
+    }).catch(function (e) { console.error('[Snowballz Settings]', e); setStatus('error', 'Could not sync: ' + (e.message || e)); });
   }
 
-  /* ---------------------------------------------------------
-     CROSS-TAB LIVE SYNC
-     --------------------------------------------------------- */
-  addEventListener('storage', function (e) {
-    if (e.key !== KEY) return;
-    S = load();
-    apply(); emit();
-  });
-
-  /* ---------------------------------------------------------
-     BOOT
-     --------------------------------------------------------- */
-  apply();
-
-  function ready() {
-    apply();
-    watchTitle();
-    maybeAutoBlank();
-    setTimeout(startSync, 250);
+  /* =====================================================
+     PUBLIC API
+     ===================================================== */
+  function getPath(path) {
+    return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, cur);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
-  else ready();
+  function change(fn) {
+    fn(); cur._t = Date.now(); persist(); applyAll(); emit('local'); schedulePush();
+  }
+  function setPath(path, val) {
+    change(function () {
+      var keys = path.split('.'), o = cur;
+      for (var i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+      o[keys[keys.length - 1]] = val;
+    });
+  }
 
   window.szSettings = {
-    get: get, all: all, set: set, setMany: setMany, reset: reset,
-    on: on, onStatus: onStatus, status: function () { return status; },
-    mode: function () { return pal ? pal.mode : 'dark'; },
-    palette: function () { return pal; },
-    sync: function () { return pull(); },
-    exportJSON: exportJSON, importJSON: importJSON,
-    launchBlank: launchBlank, panic: panic, comboOf: comboOf,
-    THEMES: THEMES, GRADIENTS: GRADIENTS, FONTS: FONTS, CLOAKS: CLOAKS, CURSORS: CURSORS, RADII: RADII,
-    DEFAULTS: DEFAULTS
+    get: getPath,
+    all: function () { return clone(cur); },
+    set: setPath,
+    setMany: function (obj) { change(function () { for (var k in obj) { var keys = k.split('.'), o = cur; for (var i = 0; i < keys.length - 1; i++) o = o[keys[i]]; o[keys[keys.length - 1]] = obj[k]; } }); },
+    reset: function () { change(function () { var t = cur._t; cur = clone(DEFAULTS); cur._t = t; }); },
+    toggleMode: function () {
+      var dark = palette(cur).mode === 'dark';
+      this.setMany({ 'theme.preset': dark ? 'snow' : 'midnight', 'theme.accent': '', 'theme.bg': '', 'theme.surface': '', 'theme.text': '' });
+    },
+    effective: function () { var p = palette(cur); var o = {}; for (var k in p.c) o[k] = p.c[k]; o.mode = p.mode; return o; },
+    presets: PRESETS, fonts: FONTS, cloakPresets: CLOAK, defaults: DEFAULTS,
+    onChange: function (cb) { listeners.push(cb); },
+    onStatus: function (cb) { cloud.cbs.push(cb); cb(cloud.status); },
+    status: function () { return cloud.status; },
+    sync: pull,
+    user: function () {
+      if (!hasToken()) return Promise.resolve(null);
+      return client().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+        var s = r.data && r.data.session;
+        return s ? ((s.user.user_metadata && s.user.user_metadata.username) || (s.user.email || '').split('@')[0]) : null;
+      }).catch(function () { return null; });
+    },
+    watchAuth: function () {
+      client().then(function (c) { c.auth.onAuthStateChange(function () { setTimeout(pull, 0); }); }).catch(function () {});
+    },
+    exportJson: function () { return JSON.stringify(cur, null, 2); },
+    importJson: function (text) {
+      var obj = JSON.parse(text);
+      if (!isObj(obj)) throw new Error('That file is not a settings export.');
+      change(function () { cur = merge(DEFAULTS, obj); });
+    },
+    launchBlank: function (target) { return launchAndLeave(target || 'index.html'); },
+    panicTest: panicGo,
+    apply: applyAll
   };
+
+  window.szFx = {
+    setOn: function (on) { if (cur.fx.on !== on) setPath('fx.on', !!on); }
+  };
+
+  /* =====================================================
+     START (once the page body exists)
+     ===================================================== */
+  function start() {
+    applyAll();
+    setupAutoBlank();
+    pull();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+
 })();
