@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snow Ballz · Proxy</title>
+  <meta name="description" content="Search anything, or open any site, right inside Snow Ballz.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #e8f4ff;
+      --muted: #8ba3b8;
+      --surface: #0b1219;
+      --pill-solid: #121c27;
+      --line: rgba(140, 180, 220, 0.12);
+      --line-strong: rgba(140, 180, 220, 0.22);
+      --wash: 140, 190, 255;
+      --blue-fill: #3a9bff;
+      --blue-hover: #5aadff;
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --ink: #0f1a24;
+      --muted: #5a728a;
+      --surface: #f4f8fc;
+      --pill-solid: #ffffff;
+      --line: rgba(30, 60, 100, 0.1);
+      --line-strong: rgba(30, 60, 100, 0.18);
+      --wash: 40, 90, 160;
+      --blue-fill: #1a7ae0;
+      --blue-hover: #0d6bcd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Archivo", system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page.browse { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .browse { --warn: #f0c04a; }
+    [data-theme="light"] .browse { --warn: #946c00; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ── Start: one search box in the middle of the screen ─────────────── */
+    .hero {
+      position: relative;
+      min-height: calc(100dvh - 170px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 0 12vh;
+      text-align: center;
+    }
+    .hero[hidden] { display: none; }
+
+    .glow {
+      position: absolute; left: 50%; top: calc(50% - 6vh); z-index: -1;
+      width: min(760px, 92vw); height: 340px; margin: -170px 0 0 calc(min(760px, 92vw) / -2);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(58, 155, 255, .28), rgba(100, 140, 255, .14) 55%, transparent);
+      filter: blur(28px);
+      pointer-events: none;
+      animation: glow-in 1.4s var(--ease-enter) both, drift 14s ease-in-out 1.4s infinite alternate;
+    }
+    [data-theme="light"] .glow { opacity: .5; }
+    @keyframes glow-in { from { opacity: 0; transform: scale(.7); } }
+    @keyframes drift { to { transform: translate3d(36px, -18px, 0) scale(1.08); } }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 28px;
+      opacity: 0.9;
+      animation: rise .7s var(--ease-enter) both;
+    }
+    .brand span { color: var(--blue-fill); }
+
+    .omni {
+      position: relative;
+      display: flex; align-items: center; gap: 12px;
+      width: min(720px, 100%); height: 66px;
+      padding: 0 8px 0 24px;
+      border-radius: 999px;
+      background: var(--pill-solid);
+      border: 1px solid rgba(var(--wash), .14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .3), 0 30px 60px -24px rgba(0, 0, 0, .8);
+      color: var(--muted);
+      transition: border-color .2s ease, box-shadow .3s var(--ease-out), transform .3s var(--ease-out);
+      animation: omni-in .8s var(--ease-enter) .18s both;
+    }
+    [data-theme="light"] .omni { box-shadow: 0 2px 6px rgba(0, 0, 0, .06), 0 24px 50px -24px rgba(0, 0, 0, .25); }
+    .omni:hover { border-color: var(--line-strong); }
+    .omni:focus-within {
+      border-color: rgba(var(--wash), .32);
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 6px rgba(58, 155, 255, .16), 0 34px 70px -24px rgba(0, 0, 0, .85);
+    }
+    .omni svg.lead { width: 20px; height: 20px; flex-shrink: 0; }
+    .omni input {
+      flex: 1; min-width: 0; height: 100%;
+      border: 0; outline: 0; background: none;
+      color: var(--ink); font: inherit; font-size: 17px;
+    }
+    .omni input::placeholder { color: var(--muted); opacity: 1; }
+    .omni .go {
+      display: grid; place-items: center;
+      width: 48px; height: 48px; flex-shrink: 0;
+      border: 0; border-radius: 50%;
+      background: var(--blue-fill); color: #fff; cursor: pointer;
+      transition: background-color .15s ease, transform .2s var(--ease-out);
+    }
+    .omni .go:hover { background: var(--blue-hover); }
+    .omni .go:active { transform: scale(.92); }
+    .omni .go svg { width: 20px; height: 20px; }
+    @keyframes omni-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+    /* ── Browsing: a toolbar and the page, filling the column ──────────── */
+    .viewer {
+      display: flex; flex-direction: column;
+      height: calc(100dvh - 150px); min-height: 440px;
+      margin-top: 8px;
+      border-radius: 20px; overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .3), 0 30px 80px -30px rgba(0, 0, 0, .85);
+      animation: viewer-in .55s var(--ease-enter) both;
+    }
+    .viewer[hidden] { display: none; }
+    .viewer:fullscreen { height: 100%; border-radius: 0; border: 0; }
+    @keyframes viewer-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+
+    .tools {
+      position: relative;
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tools .ib {
+      display: grid; place-items: center;
+      width: 40px; height: 40px; flex-shrink: 0;
+      border: 0; border-radius: 50%;
+      background: transparent; color: var(--muted); cursor: pointer;
+      transition: color .15s ease, background-color .15s ease, transform .2s var(--ease-out);
+    }
+    .tools .ib:hover { color: var(--ink); background: rgba(var(--wash), .08); }
+    .tools .ib:active { transform: scale(.9); transition-duration: .08s; }
+    .tools .ib:disabled { opacity: .35; cursor: default; background: transparent; }
+    .tools .ib svg { width: 18px; height: 18px; }
+    .tools form { flex: 1; min-width: 0; display: flex; }
+    .tools input {
+      flex: 1; min-width: 0; height: 40px; padding: 0 16px;
+      border-radius: 999px; border: 1px solid transparent;
+      background: rgba(var(--wash), .06); color: var(--ink);
+      font: inherit; font-size: 14.5px;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .tools input:hover { background: rgba(var(--wash), .09); }
+    .tools input:focus { outline: none; border-color: rgba(var(--wash), .3); background: var(--pill-solid); }
+    .tools .sep { width: 1px; height: 22px; margin: 0 2px; background: var(--line-strong); }
+
+    .bar {
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      background: linear-gradient(90deg, var(--blue-fill), #7ec8ff);
+      transform: scaleX(0); transform-origin: left center; opacity: 0;
+      pointer-events: none;
+    }
+    .bar.run { opacity: 1; animation: crawl 8s cubic-bezier(.1, .7, .2, 1) forwards; }
+    .bar.done { opacity: 0; transform: scaleX(1); transition: transform .25s ease, opacity .4s ease .25s; }
+    @keyframes crawl { from { transform: scaleX(.04); } to { transform: scaleX(.9); } }
+
+    .frame-wrap { position: relative; flex: 1; background: #070b10; }
+    .frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+    .frame-wrap.wait iframe, .frame-wrap.failed iframe { visibility: hidden; }
+    .frame-fail {
+      position: absolute; inset: 0; display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      padding: 24px; text-align: center; color: var(--muted); font-size: 15px;
+    }
+    .frame-wrap.failed .frame-fail { display: flex; }
+    .frame-fail strong { color: var(--ink); font-size: 17px; font-weight: 600; }
+    .frame-fail button {
+      height: 38px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgba(var(--wash), .1); color: var(--ink); font: inherit; font-size: 14px;
+    }
+    .frame-fail button:hover { background: rgba(var(--wash), .16); }
+
+    .view-status {
+      display: flex; justify-content: space-between; gap: 12px;
+      margin-top: 10px; min-height: 1.3em;
+      font-size: 13px; color: var(--muted);
+    }
+    .view-status .warn { color: var(--warn); }
+    .view-status[hidden] { display: none; }
+
+    @media (max-width: 900px) {
+      .hero { min-height: calc(100dvh - 190px); }
+      .viewer { height: calc(100dvh - 170px); }
+    }
+    @media (max-width: 640px) {
+      .omni { height: 56px; padding-left: 18px; }
+      .omni input { font-size: 16px; }
+      .omni .go { width: 42px; height: 42px; }
+      .tools .hide-sm { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glow { animation: none; }
+    }
+  </style>
+</head>
+<body>
+<main class="page browse">
+
+  <section class="hero" id="hero">
+    <h1 class="sr-only">Snow Ballz Proxy</h1>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="brand">SNOW <span>BALLZ</span></div>
+    <form class="omni" id="omni" role="search">
+      <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="omniInput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+             enterkeyhint="go" placeholder="Search anything or type a URL" aria-label="Search anything">
+      <button class="go" type="submit" aria-label="Go">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <section class="viewer" id="viewer" hidden aria-label="Browser">
+    <div class="tools">
+      <button class="ib" id="homeBtn" type="button" title="Back to search" aria-label="Back to search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      </button>
+      <span class="sep hide-sm" aria-hidden="true"></span>
+      <button class="ib" id="backBtn" type="button" title="Back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <button class="ib hide-sm" id="fwdBtn" type="button" title="Forward" aria-label="Forward">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+      <button class="ib" id="reloadBtn" type="button" title="Reload" aria-label="Reload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <form id="addrForm"><input id="addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+        enterkeyhint="go" aria-label="Address"></form>
+      <button class="ib hide-sm" id="popBtn" type="button" title="Open in a new tab" aria-label="Open in a new tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+      <button class="ib" id="fullBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+    </div>
+    <div class="frame-wrap" id="frameWrap">
+      <div class="frame-fail" role="alert">
+        <strong>This page couldn't load</strong>
+        <span>The network you're on may be blocking it.</span>
+        <button type="button" id="retryBtn">Try again</button>
+      </div>
+      <iframe id="browserFrame" src="about:blank" title="Page" referrerpolicy="origin"
+              allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>
+    </div>
+  </section>
+  <div class="view-status" id="viewStatus" hidden>
+    <span id="browserStatus" role="status"></span>
+    <span>Snow Ballz proxy is active</span>
+  </div>
+
+<script>
+(function () {
+  var PROXY_KEY = 'sb.proxy';
+  var DEFAULT_PROXY = 'https://dynastybowl.app/reader/?u=';
+  var READER_ORIGIN = 'https://dynastybowl.app';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var hero = $('hero'), viewer = $('viewer'), frame = $('browserFrame');
+  var omniInput = $('omniInput'), addr = $('addr'), bar = $('bar');
+  var viewStatus = $('viewStatus'), status = $('browserStatus');
+
+  function httpsOnly(v) {
+    v = String(v || '').trim();
+    if (!/^https:\/\//i.test(v)) return '';
+    try { return new URL(v).protocol === 'https:' ? v : ''; }
+    catch (e) { return ''; }
+  }
+  function retired(v) { return /\.nettspend\.live\//i.test(v || ''); }
+  function writeProxy(v) {
+    try { v ? localStorage.setItem(PROXY_KEY, v) : localStorage.removeItem(PROXY_KEY); }
+    catch (e) {}
+  }
+  function readProxy() {
+    var v = '';
+    try { v = localStorage.getItem(PROXY_KEY); } catch (e) {}
+    if (retired(v)) { writeProxy(''); v = ''; }
+    return httpsOnly(v) || DEFAULT_PROXY;
+  }
+  function usingReader() { return readProxy() === DEFAULT_PROXY; }
+
+  function normalize(input) {
+    var v = (input || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (!/\./.test(v) || /\s/.test(v)) {
+      return 'https://duckduckgo.com/?q=' + encodeURIComponent(v);
+    }
+    return 'https://' + v;
+  }
+
+  function say(text, warn) {
+    status.textContent = text;
+    status.className = warn ? 'warn' : '';
+  }
+
+  var barTimer;
+  function loading() {
+    clearTimeout(barTimer);
+    bar.className = 'bar';
+    void bar.offsetWidth;
+    bar.className = 'bar run';
+    barTimer = setTimeout(loaded, 15000);
+  }
+  function loaded() {
+    clearTimeout(barTimer);
+    if (bar.classList.contains('run')) bar.className = 'bar done';
+  }
+
+  var readerLoaded = false;
+  var pending = '';
+  var current = '';
+  var frameWrap = $('frameWrap');
+
+  var booted = false, bootTimer = 0;
+  function loadReader(src) {
+    booted = false;
+    readerLoaded = false;
+    clearTimeout(bootTimer);
+    frameWrap.classList.remove('failed');
+    frameWrap.classList.add('wait');
+    frame.src = src;
+  }
+  function readerBooted() {
+    booted = true;
+    clearTimeout(bootTimer);
+    frameWrap.classList.remove('wait', 'failed');
+  }
+  function readerFailed() {
+    clearTimeout(bootTimer);
+    readerLoaded = false;
+    frameWrap.classList.remove('wait');
+    frameWrap.classList.add('failed');
+    loaded();
+    if (current) say('');
+  }
+  function readerInFrame() { return (frame.getAttribute('src') || '').indexOf(READER_ORIGIN + '/') === 0; }
+  function preload() {
+    if (!usingReader() || readerInFrame()) return;
+    loadReader(DEFAULT_PROXY);
+  }
+  function readerUp() {
+    readerLoaded = true;
+    if (pending) {
+      frame.contentWindow.postMessage({ type: 'reader:go', url: pending }, READER_ORIGIN);
+      pending = '';
+    }
+  }
+  function showViewer() {
+    if (!viewer.hidden) return;
+    hero.hidden = true;
+    viewer.hidden = false;
+    viewStatus.hidden = false;
+    document.body.classList.add('gv-in-game');
+    window.scrollTo({ top: 0 });
+  }
+  function showHero() {
+    if (usingReader() && readerLoaded) {
+      frame.contentWindow.postMessage({ type: 'reader:stop' }, READER_ORIGIN);
+    } else {
+      frame.src = 'about:blank';
+      readerLoaded = false;
+      preload();
+    }
+    pending = '';
+    current = '';
+    loaded();
+    viewer.hidden = true;
+    viewStatus.hidden = true;
+    hero.hidden = false;
+    document.body.classList.remove('gv-in-game');
+    hero.style.animation = 'none'; void hero.offsetWidth; hero.style.animation = '';
+    [].forEach.call(hero.querySelectorAll('.omni,.glow,.brand'), function (el) {
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    });
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    omniInput.value = '';
+    omniInput.focus();
+  }
+
+  function go(target) {
+    var dest = normalize(target);
+    if (!dest) return;
+    current = dest;
+    addr.value = dest;
+    showViewer();
+    loading();
+    say('Opening ' + dest.replace(/^https?:\/\//, '').replace(/\/$/, ''));
+    if (usingReader() && readerLoaded) {
+      frame.contentWindow.postMessage({ type: 'reader:go', url: dest }, READER_ORIGIN);
+    } else if (usingReader() && readerInFrame() && !frameWrap.classList.contains('failed')) {
+      pending = dest;
+    } else {
+      if (usingReader()) loadReader(readProxy() + encodeURIComponent(dest));
+      else { readerLoaded = false; frame.src = readProxy() + encodeURIComponent(dest); }
+    }
+    $('backBtn').disabled = $('fwdBtn').disabled = !usingReader();
+    try { history.replaceState(null, '', '?url=' + encodeURIComponent(dest)); } catch (e) {}
+  }
+
+  function tell(type) {
+    if (!usingReader() || !readerLoaded) return false;
+    frame.contentWindow.postMessage({ type: type }, READER_ORIGIN);
+    return true;
+  }
+
+  frame.addEventListener('load', function () {
+    if (frame.getAttribute('src') === 'about:blank') return;
+    if (usingReader()) {
+      if (booted) readerUp();
+      else { clearTimeout(bootTimer); bootTimer = setTimeout(function () { if (!booted) readerFailed(); }, 1500); }
+    }
+    else { loaded(); say('Loaded · if the page is blank, the site refused to be embedded'); }
+  });
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== READER_ORIGIN || e.source !== frame.contentWindow) return;
+    var d = e.data || {};
+    if (d.type === 'reader:boot') readerBooted();
+    else if (d.type === 'reader:failed') readerFailed();
+    else if (d.type === 'reader:loading') { frameWrap.classList.remove('failed'); loading(); }
+    else if (d.type === 'reader:ready') { readerBooted(); if (!readerLoaded) readerUp(); }
+    else if (d.type === 'reader:loaded') { frameWrap.classList.remove('failed'); if (current) { loaded(); say(''); } }
+    else if (d.type === 'reader:url' && typeof d.url === 'string') {
+      current = d.url;
+      if (document.activeElement !== addr) addr.value = d.url;
+      try { history.replaceState(null, '', '?url=' + encodeURIComponent(d.url)); } catch (err) {}
+    } else if (d.type === 'reader:error') {
+      loaded();
+      say('The Reader could not start in this browser. Try “Open in a new tab”.', true);
+    }
+  });
+
+  $('omni').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!omniInput.value.trim()) { omniInput.focus(); return; }
+    go(omniInput.value);
+  });
+  $('addrForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    go(addr.value);
+    addr.blur();
+  });
+  addr.addEventListener('focus', function () { addr.select(); });
+
+  $('homeBtn').addEventListener('click', showHero);
+  function retry() {
+    if (!current) return;
+    loading();
+    if (usingReader()) loadReader(readProxy() + encodeURIComponent(current));
+    else frame.src = readProxy() + encodeURIComponent(current);
+  }
+  $('retryBtn').addEventListener('click', retry);
+  $('backBtn').addEventListener('click', function () { tell('reader:back'); });
+  $('fwdBtn').addEventListener('click', function () { tell('reader:forward'); });
+  $('reloadBtn').addEventListener('click', function () {
+    if (frameWrap.classList.contains('failed')) return retry();
+    if (!tell('reader:reload') && frame.getAttribute('src') !== 'about:blank') { loading(); frame.src = frame.src; }
+  });
+  $('popBtn').addEventListener('click', function () {
+    if (!current) return;
+    window.open(readProxy() + encodeURIComponent(current), '_blank', 'noopener');
+  });
+  $('fullBtn').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (viewer.requestFullscreen) viewer.requestFullscreen().catch(function () {
+      say('Fullscreen was blocked by the browser', true);
+    });
+  });
+
+  var start = new URLSearchParams(location.search).get('url');
+  if (start) go(start);
+  else {
+    preload();
+    if (matchMedia('(pointer: fine)').matches) omniInput.focus({ preventScroll: true });
+  }
+})();
+</script>
+</main>
+</body>
+</html>
