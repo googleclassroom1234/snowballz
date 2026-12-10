@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0b0d">
+<title>Settings — Snowballz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0d;--surface:#14161a;--raise:#1f2227;--ink:#f7f9fb;--ink2:#dde3ea;--muted:#929ba6;--line:rgba(235,242,250,.09);--red:#ff4a5c;--red-fill:#c4122f;--side:236px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px Archivo,system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:25px 16px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 9px;font-weight:800;font-size:19px;letter-spacing:-.6px}.logo{width:34px;height:34px;border-radius:11px;background:var(--red-fill);display:grid;place-items:center;font-size:19px}
+.side-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);padding:0 10px;margin-bottom:8px}
+nav{display:grid;gap:5px}nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;transition:.15s}nav a:hover,nav a.active{background:var(--raise);color:var(--ink)}nav a.active{box-shadow:inset 3px 0 var(--red)}
+.aside-foot{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.6;padding:10px}
+main{width:min(1120px,100%);padding:42px clamp(20px,5vw,64px) 80px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:35px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:var(--red);font-weight:800}.top h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.6px;margin:7px 0 8px}.sub{color:var(--muted);margin:0;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--raise);color:var(--ink);padding:10px 14px;border-radius:9px;font-weight:700}.btn:hover{border-color:var(--red)}.btn.primary{background:var(--red-fill);border-color:var(--red-fill)}.btn.danger{color:#ff8792}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:20px 0 28px}.dot{width:8px;height:8px;border-radius:50%;background:#7d8792}.dot.cloud{background:#45c78a}.dot.error{background:#ff5968}.dot.saving{background:#e8b44c}
+.section{scroll-margin-top:22px;margin:0 0 24px}.section-head{margin:0 0 12px}.section-head h2{font-size:18px;margin:0 0 5px;letter-spacing:-.3px}.section-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;overflow:hidden}.setting{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);align-items:center;gap:20px;padding:16px 19px;border-bottom:1px solid var(--line)}.setting:last-child{border-bottom:0}.setting-title{font-weight:650;font-size:14px}.setting-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.control{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px}.control input[type=text],.control input[type=url],.control input[type=color],.control input[type=number],.control select{width:100%;max-width:290px;background:var(--raise);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 11px;outline:none}.control input:focus,.control select:focus{border-color:var(--red)}.control input[type=color]{height:40px;padding:4px;max-width:70px}.control input[type=range]{width:100%;max-width:210px;accent-color:var(--red)}.range-value{min-width:48px;text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.toggle{appearance:none;width:42px;height:24px;border-radius:99px;background:#41464e;position:relative;transition:.2s;flex:0 0 auto}.toggle:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:var(--red-fill)}.toggle:checked:before{transform:translateX(18px)}
+.note{background:rgba(255,74,92,.07);border:1px solid rgba(255,74,92,.2);padding:14px 16px;border-radius:12px;color:var(--ink2);font-size:13px;line-height:1.55;margin:20px 0}.bottom-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+@media(max-width:820px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0}.side-label,.aside-foot{display:none}nav{display:flex;overflow:auto;gap:5px}nav a{white-space:nowrap;padding:9px 11px;font-size:12px}main{padding-top:27px}.top{align-items:flex-start;flex-direction:column}.setting{grid-template-columns:1fr;gap:11px}.control{justify-content:flex-start}.control input[type=text],.control input[type=url],.control input[type=number],.control select{max-width:none}.control input[type=range]{max-width:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><span class="logo">❄</span> snowballz <span style="font-size:10px;color:var(--muted);font-weight:600">SETTINGS</span></div>
+  <div><div class="side-label">PREFERENCES</div>
+    <nav>
+      <a class="active" href="#appearance">◐ <span>Appearance</span></a>
+      <a href="#effects">✧ <span>Effects</span></a>
+      <a href="#interface">▦ <span>Interface</span></a>
+      <a href="#accessibility">◎ <span>Accessibility</span></a>
+      <a href="#cloak">◈ <span>Tab & privacy</span></a>
+      <a href="#data">⇄ <span>Data</span></a>
+    </nav>
+  </div>
+  <div class="aside-foot">Preferences save on this device automatically. When signed in, the settings engine can sync them to your Snowballz account.</div>
+</aside>
+<main>
+  <header class="top">
+    <div><div class="eyebrow">PERSONALIZE YOUR EXPERIENCE</div><h1>Settings</h1><p class="sub">Make Snowballz feel the way you want.</p></div>
+    <div class="actions"><button class="btn" id="resetTop" type="button">Reset defaults</button></div>
+  </header>
+  <div class="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Loading settings…</span></div>
+
+  <section class="section" id="appearance">
+    <div class="section-head"><h2>Appearance</h2><p>Theme colors, background, typography and layout styling.</p></div>
+    <div class="panel" id="appearanceControls"></div>
+  </section>
+  <section class="section" id="effects">
+    <div class="section-head"><h2>Effects</h2><p>Ambient particles and animation controls.</p></div>
+    <div class="panel" id="effectsControls"></div>
+  </section>
+  <section class="section" id="interface">
+    <div class="section-head"><h2>Interface</h2><p>Adjust the game library, sidebar, spacing and presentation.</p></div>
+    <div class="panel" id="interfaceControls"></div>
+  </section>
+  <section class="section" id="accessibility">
+    <div class="section-head"><h2>Accessibility</h2><p>Comfort, readability and motion preferences.</p></div>
+    <div class="panel" id="accessibilityControls"></div>
+  </section>
+  <section class="section" id="cloak">
+    <div class="section-head"><h2>Tab & privacy</h2><p>Optional tab appearance, blank-tab launching and panic shortcut settings.</p></div>
+    <div class="note">Tab appearance changes the title and favicon. The blank-tab option opens Snowballz in a new about:blank tab after your first interaction. Use these options only where permitted.</div>
+    <div class="panel" id="cloakControls"></div>
+    <div class="panel" id="panicControls" style="margin-top:12px"></div>
+  </section>
+  <section class="section" id="data">
+    <div class="section-head"><h2>Data & sync</h2><p>Manage your saved preferences and account sync.</p></div>
+    <div class="panel">
+      <div class="setting"><div><div class="setting-title">Cloud sync</div><div class="setting-desc">Syncs through the Supabase RPC functions configured in sz-theme.js when you are signed in.</div></div><div class="control"><button class="btn" id="syncNow" type="button">Sync now</button></div></div>
+      <div class="setting"><div><div class="setting-title">Export settings</div><div class="setting-desc">Download a JSON backup of your preferences.</div></div><div class="control"><button class="btn" id="exportBtn" type="button">Export JSON</button></div></div>
+      <div class="setting"><div><div class="setting-title">Import settings</div><div class="setting-desc">Load a previously exported Snowballz settings JSON file.</div></div><div class="control"><button class="btn" id="importBtn" type="button">Import JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
+    </div>
+    <div class="bottom-actions"><button class="btn danger" id="resetBottom" type="button">Reset all settings</button><button class="btn primary" id="doneBtn" type="button">Back to Snowballz</button></div>
+  </section>
+</main>
+</div>
+
+<!-- Load the actual settings engine before this page's controller. -->
+<script src="sz-theme.js"></script>
+<script>
+(function(){
+'use strict';
+var api=window.szSettings;
+var $=function(id){return document.getElementById(id);};
+var dot=$('statusDot'),statusText=$('statusText');
+
+if(!api){
+  statusText.textContent='Settings engine not found. Put sz-theme.js beside settings.html and make sure the filename matches.';
+  dot.className='dot error';
+  return;
+}
+
+var groups={
+ appearance:[
+  {path:'theme.preset',title:'Color theme',desc:'Choose a built-in Snowballz palette.',type:'select',options:{midnight:'Midnight',snow:'Snow / Light',ocean:'Ocean',forest:'Forest',sunset:'Sunset',grape:'Grape',rose:'Rose',cyber:'Cyber',nord:'Nord',dracula:'Dracula',mocha:'Mocha',mono:'Monochrome',mint:'Mint',sky:'Sky',blush:'Blush'}},
+  {path:'theme.accent',title:'Accent color',desc:'Optional custom accent. Clear it to use the theme default.',type:'colorText'},
+  {path:'theme.bg',title:'Background color override',desc:'Optional hex color, such as #10131a. Clear to use the preset.',type:'text'},
+  {path:'theme.surface',title:'Panel color override',desc:'Optional hex color for panels and surfaces.',type:'text'},
+  {path:'theme.text',title:'Text color override',desc:'Optional hex color for primary text.',type:'text'},
+  {path:'bgfx.style',title:'Background effect',desc:'Choose the page background layer.',type:'select',options:{glow:'Soft glow',solid:'Solid',aurora:'Aurora',grid:'Grid',dots:'Dots',image:'Image'}},
+  {path:'bgfx.image',title:'Background image URL',desc:'Used when Background effect is Image.',type:'url'},
+  {path:'bgfx.dim',title:'Image dim amount',type:'range',min:0,max:95,step:1,suffix:'%'},
+  {path:'bgfx.blur',title:'Image blur',type:'range',min:0,max:30,step:1,suffix:'px'},
+  {path:'font.family',title:'Interface font',type:'select',options:{archivo:'Archivo (default)',inter:'Inter',poppins:'Poppins',space:'Space Grotesk',nunito:'Nunito',atkinson:'Atkinson Hyperlegible',lora:'Lora',jetbrains:'JetBrains Mono',system:'System default',mono:'System monospace'}},
+  {path:'font.scale',title:'Text scale',desc:'Overall interface text scale.',type:'range',min:80,max:130,step:1,suffix:'%'}
+ ],
+ effects:[
+  {path:'fx.on',title:'Enable particles',desc:'Turn animated particles on or off.',type:'toggle'},
+  {path:'fx.type',title:'Particle style',type:'select',options:{snow:'Snow',flakes:'Snowflakes',stars:'Stars',rain:'Rain',bubbles:'Bubbles',fireflies:'Fireflies',embers:'Embers',confetti:'Confetti',hearts:'Hearts',none:'None'}},
+  {path:'fx.count',title:'Particle amount',type:'range',min:10,max:250,step:5,suffix:'%'},
+  {path:'fx.speed',title:'Particle speed',type:'range',min:10,max:300,step:5,suffix:'%'},
+  {path:'fx.size',title:'Particle size',type:'range',min:25,max:250,step:5,suffix:'%'},
+  {path:'fx.opacity',title:'Particle opacity',type:'range',min:10,max:100,step:5,suffix:'%'},
+  {path:'fx.wind',title:'Wind direction',desc:'Negative values move left; positive values move right.',type:'range',min:-100,max:100,step:5,suffix:'%'},
+  {path:'fx.color',title:'Particle color',desc:'Optional hex color. Clear for automatic theme color.',type:'colorText'}
+ ],
+ interface:[
+  {path:'ui.radius',title:'Corner style',type:'select',options:{soft:'Soft',sharp:'Sharp',square:'Square',round:'Round'}},
+  {path:'ui.density',title:'Layout density',type:'select',options:{normal:'Normal',compact:'Compact',roomy:'Roomy'}},
+  {path:'ui.cols',title:'Game grid columns',desc:'0 uses the site default.',type:'number',min:0,max:12,step:1},
+  {path:'ui.sidebar',title:'Sidebar',type:'select',options:{full:'Full',icons:'Icons only',hidden:'Hidden'}},
+  {path:'ui.width',title:'Content width',type:'select',options:{full:'Full width',boxed:'Boxed'}},
+  {path:'ui.names',title:'Show game names',type:'toggle'},
+  {path:'ui.live',title:'Show live badges',type:'toggle'},
+  {path:'ui.colorThumbs',title:'Full-color thumbnails',desc:'Disable grayscale artwork styling.',type:'toggle'},
+  {path:'ui.hover',title:'Card hover animations',type:'toggle'},
+  {path:'ui.stage',title:'Show featured stage',type:'toggle'},
+  {path:'ui.newRow',title:'Show new games section',type:'toggle'},
+  {path:'ui.starredRow',title:'Show starred section',type:'toggle'},
+  {path:'ui.popularRow',title:'Show popular section',type:'toggle'},
+  {path:'ui.stats',title:'Show statistics',type:'toggle'},
+  {path:'ui.scrollbar',title:'Scrollbar style',type:'select',options:{normal:'Normal',thin:'Thin',hidden:'Hidden'}}
+ ],
+ accessibility:[
+  {path:'ui.highContrast',title:'High contrast',desc:'Strengthen keyboard focus visibility and contrast.',type:'toggle'},
+  {path:'ui.reduceMotion',title:'Reduce motion',desc:'Disable particle effects and minimize transitions.',type:'toggle'}
+ ],
+ cloak:[
+  {path:'cloak.tab',title:'Enable tab appearance',desc:'Apply the selected tab title and icon.',type:'toggle'},
+  {path:'cloak.preset',title:'Tab appearance preset',type:'select',options:{'':'None',newtab:'New Tab',notes:'Notes',calc:'Calculator',doc:'Untitled document',weather:'Weather',library:'Library catalog'}},
+  {path:'cloak.title',title:'Custom tab title',desc:'Overrides the preset title when provided.',type:'text'},
+  {path:'cloak.icon',title:'Custom favicon URL',desc:'Overrides the preset icon when provided.',type:'url'},
+  {path:'cloak.onlyBlur',title:'Apply only when tab is away',type:'toggle'},
+  {path:'cloak.autoBlank',title:'Open in about:blank after interaction',desc:'Opens a new blank tab containing this page.',type:'toggle'},
+  {path:'cloak.leave',title:'Redirect original tab to',desc:'Used after the blank tab opens.',type:'url'},
+  {path:'cloak.confirmLeave',title:'Confirm before leaving',desc:'Ask the browser to confirm when navigating away.',type:'toggle'}
+ ],
+ panic:[
+  {path:'panic.on',title:'Enable panic shortcut',type:'toggle'},
+  {path:'panic.key',title:'Shortcut key',desc:'A single key, such as ` or Escape.',type:'text'},
+  {path:'panic.ctrl',title:'Require Ctrl',type:'toggle'},
+  {path:'panic.alt',title:'Require Alt',type:'toggle'},
+  {path:'panic.shift',title:'Require Shift',type:'toggle'},
+  {path:'panic.url',title:'Panic destination URL',type:'url'}
+ ]
+};
+
+var controls={};
+function addRow(target,def){
+  var row=document.createElement('div');row.className='setting';
+  var left=document.createElement('div');
+  var title=document.createElement('div');title.className='setting-title';title.textContent=def.title;left.appendChild(title);
+  if(def.desc){var desc=document.createElement('div');desc.className='setting-desc';desc.textContent=def.desc;left.appendChild(desc);}
+  var wrap=document.createElement('div');wrap.className='control';
+  var input;
+  if(def.type==='toggle'){
+    input=document.createElement('input');input.type='checkbox';input.className='toggle';
+  }else if(def.type==='select'){
+    input=document.createElement('select');
+    Object.keys(def.options).forEach(function(value){
+      var option=document.createElement('option');option.value=value;option.textContent=def.options[value];input.appendChild(option);
+    });
+  }else if(def.type==='range'){
+    input=document.createElement('input');input.type='range';input.min=def.min;input.max=def.max;input.step=def.step;
+  }else{
+    input=document.createElement('input');input.type=def.type==='url'?'url':def.type==='number'?'number':'text';
+    if(def.type==='colorText')input.placeholder='Theme default';
+    if(def.min!==undefined)input.min=def.min;
+    if(def.max!==undefined)input.max=def.max;
+    if(def.step!==undefined)input.step=def.step;
+  }
+  input.id='setting-'+def.path.replace(/\./g,'-');
+  input.addEventListener('change',function(){
+    var value;
+    if(def.type==='toggle')value=input.checked;
+    else if(def.type==='range'||def.type==='number')value=Number(input.value);
+    else value=input.value;
+    if(def.type==='number'&&!Number.isFinite(value))return;
+    api.set(def.path,value);
+  });
+  wrap.appendChild(input);
+  var output=null;
+  if(def.type==='range'){
+    output=document.createElement('span');output.className='range-value';wrap.appendChild(output);
+    input.addEventListener('input',function(){output.textContent=input.value+(def.suffix||'');});
+  }
+  row.appendChild(left);row.appendChild(wrap);target.appendChild(row);
+  controls[def.path]={input:input,output:output,def:def};
+}
+Object.keys(groups).forEach(function(group){
+  var target=$(group==='panic'?'panicControls':group+'Controls');
+  groups[group].forEach(function(def){addRow(target,def);});
+});
+
+function readPath(obj,path){return path.split('.').reduce(function(value,key){return value==null?undefined:value[key];},obj);}
+function render(state){
+  Object.keys(controls).forEach(function(path){
+    var c=controls[path],v=readPath(state,path),d=c.def;
+    if(d.type==='toggle')c.input.checked=!!v;
+    else c.input.value=(v===undefined||v===null)?'':String(v);
+    if(c.output)c.output.textContent=String(v==null?'':v)+(d.suffix||'');
+  });
+}
+function setStatus(s){
+  var state=s&&s.state||'local',msg=s&&s.msg||'';
+  dot.className='dot'+(state==='saved'?' cloud':state==='saving'?' saving':state==='error'?' error':'');
+  if(state==='saved')statusText.textContent=msg||'Synced to your account.';
+  else if(state==='saving')statusText.textContent=msg||'Saving settings…';
+  else if(state==='error')statusText.textContent=msg||'Could not sync settings.';
+  else statusText.textContent=msg||'Saved on this device. Sign in to sync across devices.';
+}
+api.onChange(function(state){render(state);});
+api.onStatus(setStatus);
+render(api.all());
+setStatus(api.status());
+
+function reset(){
+  if(window.confirm('Reset all Snowballz settings to their defaults?'))api.reset();
+}
+$('resetTop').addEventListener('click',reset);
+$('resetBottom').addEventListener('click',reset);
+$('syncNow').addEventListener('click',function(){
+  statusText.textContent='Checking your Snowballz account…';
+  api.sync();
+});
+$('exportBtn').addEventListener('click',function(){
+  var blob=new Blob([api.exportJson()],{type:'application/json'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='snowballz-settings.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+});
+$('importBtn').addEventListener('click',function(){$('importFile').click();});
+$('importFile').addEventListener('change',function(){
+  var file=this.files&&this.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{api.importJson(String(reader.result));window.alert('Settings imported successfully.');}
+    catch(error){window.alert('Could not import settings: '+(error.message||error));}
+  };
+  reader.onerror=function(){window.alert('Could not read that file.');};
+  reader.readAsText(file);this.value='';
+});
+$('doneBtn').addEventListener('click',function(){location.href='index.html';});
+var links=document.querySelectorAll('nav a');
+links.forEach(function(link){
+  link.addEventListener('click',function(){
+    links.forEach(function(item){item.classList.remove('active');});
+    link.classList.add('active');
+  });
+});
+api.watchAuth();
+})();
+</script>
+</body>
+</html>
