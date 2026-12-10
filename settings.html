@@ -1,18 +1,15 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
+<html lang="en-US" data-theme="dark" class="transparentSkybridgeBackground desktopSkybridge dark" style="color-scheme: dark; --safe-area-inset-top: 0px; --safe-area-inset-bottom: 0px; --safe-area-inset-left: 0px; --safe-area-inset-right: 0px;"><head><style>@layer sandbox-defaults{html,body,#root{margin:0;padding:0}}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0b0d">
 <title>Settings — Snowballz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a0b0d;--surface:#14161a;--raise:#1f2227;--ink:#f7f9fb;--ink2:#dde3ea;--muted:#929ba6;--line:rgba(235,242,250,.09);--red:#ff4a5c;--red-fill:#c4122f;--side:236px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px Archivo,system-ui,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
 aside{position:sticky;top:0;height:100vh;padding:25px 16px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:24px}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 9px;font-weight:800;font-size:19px;letter-spacing:-.6px}.logo{width:34px;height:34px;border-radius:11px;background:var(--red-fill);display:grid;place-items:center;font-size:19px}
 .side-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);padding:0 10px;margin-bottom:8px}
@@ -24,254 +21,772 @@ main{width:min(1120px,100%);padding:42px clamp(20px,5vw,64px) 80px;margin:0 auto
 .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:20px 0 28px}.dot{width:8px;height:8px;border-radius:50%;background:#7d8792}.dot.cloud{background:#45c78a}.dot.error{background:#ff5968}.dot.saving{background:#e8b44c}
 .section{scroll-margin-top:22px;margin:0 0 24px}.section-head{margin:0 0 12px}.section-head h2{font-size:18px;margin:0 0 5px;letter-spacing:-.3px}.section-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;overflow:hidden}.setting{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);align-items:center;gap:20px;padding:16px 19px;border-bottom:1px solid var(--line)}.setting:last-child{border-bottom:0}.setting-title{font-weight:650;font-size:14px}.setting-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
-.control{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px}.control input[type=text],.control input[type=url],.control input[type=color],.control input[type=number],.control select{width:100%;max-width:290px;background:var(--raise);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 11px;outline:none}.control input:focus,.control select:focus{border-color:var(--red)}.control input[type=color]{height:40px;padding:4px;max-width:70px}.control input[type=range]{width:100%;max-width:210px;accent-color:var(--red)}.range-value{min-width:48px;text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.control{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px}.control input[type=text],.control input[type=url],.control input[type=color],.control select{width:100%;max-width:290px;background:var(--raise);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 11px;outline:none}.control input:focus,.control select:focus{border-color:var(--red)}.control input[type=color]{height:40px;padding:4px;max-width:70px}.control input[type=range]{width:100%;max-width:210px;accent-color:var(--red)}.range-value{min-width:48px;text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .toggle{appearance:none;width:42px;height:24px;border-radius:99px;background:#41464e;position:relative;transition:.2s;flex:0 0 auto}.toggle:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:var(--red-fill)}.toggle:checked:before{transform:translateX(18px)}
-.note{background:rgba(255,74,92,.07);border:1px solid rgba(255,74,92,.2);padding:14px 16px;border-radius:12px;color:var(--ink2);font-size:13px;line-height:1.55;margin:20px 0}.bottom-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-@media(max-width:820px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0}.side-label,.aside-foot{display:none}nav{display:flex;overflow:auto;gap:5px}nav a{white-space:nowrap;padding:9px 11px;font-size:12px}main{padding-top:27px}.top{align-items:flex-start;flex-direction:column}.setting{grid-template-columns:1fr;gap:11px}.control{justify-content:flex-start}.control input[type=text],.control input[type=url],.control input[type=number],.control select{max-width:none}.control input[type=range]{max-width:none}}
+.note{background:rgba(255,74,92,.07);border:1px solid rgba(255,74,92,.2);padding:14px 16px;border-radius:12px;color:var(--ink2);font-size:13px;line-height:1.55;margin:20px 0}.bottom-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.hidden-file{display:none}
+@media(max-width:820px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0}.side-label,.aside-foot{display:none}nav{display:flex;overflow:auto;gap:5px}nav a{white-space:nowrap;padding:9px 11px;font-size:12px}main{padding-top:27px}.top{align-items:flex-start;flex-direction:column}.setting{grid-template-columns:1fr;gap:11px}.control{justify-content:flex-start}.control input[type=text],.control input[type=url],.control select{max-width:none}.control input[type=range]{max-width:none}}
 </style>
-</head>
+<style>html, body, #root {
+      margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0;
+      
+    }
+html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}html,body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Helvetica Neue,Arial,sans-serif!important}button,input,textarea,select{font-family:inherit}html{background-color:transparent}html.chatgptOled.dark,html.mobileSkybridge.dark{background-color:#000}@supports (font: -apple-system-body){html.mobileSkybridge{font:-apple-system-body}}html.desktopSkybridge.dark{background-color:#1e1e1e}html.transparentSkybridgeBackground,html.transparentSkybridgeBackground.dark{background-color:transparent}html.androidSkybridge,html.androidSkybridge body,html.androidSkybridge *{-webkit-tap-highlight-color:rgba(255,255,255,0)}html.androidSkybridge *::selection,html.androidSkybridge *::-moz-selection{background:#fff0;color:inherit}</style></head>
 <body>
 <div class="shell">
 <aside>
   <div class="brand"><span class="logo">❄</span> snowballz <span style="font-size:10px;color:var(--muted);font-weight:600">SETTINGS</span></div>
-  <div><div class="side-label">PREFERENCES</div>
-    <nav>
-      <a class="active" href="#appearance">◐ <span>Appearance</span></a>
-      <a href="#effects">✧ <span>Effects</span></a>
-      <a href="#interface">▦ <span>Interface</span></a>
-      <a href="#accessibility">◎ <span>Accessibility</span></a>
-      <a href="#cloak">◈ <span>Tab & privacy</span></a>
-      <a href="#data">⇄ <span>Data</span></a>
-    </nav>
-  </div>
-  <div class="aside-foot">Preferences save on this device automatically. When signed in, the settings engine can sync them to your Snowballz account.</div>
+  <div><div class="side-label">PREFERENCES</div><nav>
+    <a class="active" href="#appearance">◐ <span>Appearance</span></a>
+    <a href="#effects">✧ <span>Effects</span></a>
+    <a href="#interface">▦ <span>Interface</span></a>
+    <a href="#accessibility">◎ <span>Accessibility</span></a>
+    <a href="#cloak">◈ <span>Tab &amp; privacy</span></a>
+    <a href="#data">⇄ <span>Data</span></a>
+  </nav></div>
+  <div class="aside-foot">All original Snowballz preference controls are included. Local and account sync use the settings engine beside this file.</div>
 </aside>
 <main>
-  <header class="top">
-    <div><div class="eyebrow">PERSONALIZE YOUR EXPERIENCE</div><h1>Settings</h1><p class="sub">Make Snowballz feel the way you want.</p></div>
-    <div class="actions"><button class="btn" id="resetTop" type="button">Reset defaults</button></div>
-  </header>
-  <div class="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Loading settings…</span></div>
-
-  <section class="section" id="appearance">
-    <div class="section-head"><h2>Appearance</h2><p>Theme colors, background, typography and layout styling.</p></div>
-    <div class="panel" id="appearanceControls"></div>
-  </section>
-  <section class="section" id="effects">
-    <div class="section-head"><h2>Effects</h2><p>Ambient particles and animation controls.</p></div>
-    <div class="panel" id="effectsControls"></div>
-  </section>
-  <section class="section" id="interface">
-    <div class="section-head"><h2>Interface</h2><p>Adjust the game library, sidebar, spacing and presentation.</p></div>
-    <div class="panel" id="interfaceControls"></div>
-  </section>
-  <section class="section" id="accessibility">
-    <div class="section-head"><h2>Accessibility</h2><p>Comfort, readability and motion preferences.</p></div>
-    <div class="panel" id="accessibilityControls"></div>
-  </section>
-  <section class="section" id="cloak">
-    <div class="section-head"><h2>Tab & privacy</h2><p>Optional tab appearance, blank-tab launching and panic shortcut settings.</p></div>
-    <div class="note">Tab appearance changes the title and favicon. The blank-tab option opens Snowballz in a new about:blank tab after your first interaction. Use these options only where permitted.</div>
-    <div class="panel" id="cloakControls"></div>
-    <div class="panel" id="panicControls" style="margin-top:12px"></div>
-  </section>
-  <section class="section" id="data">
-    <div class="section-head"><h2>Data & sync</h2><p>Manage your saved preferences and account sync.</p></div>
-    <div class="panel">
-      <div class="setting"><div><div class="setting-title">Cloud sync</div><div class="setting-desc">Syncs through the Supabase RPC functions configured in sz-theme.js when you are signed in.</div></div><div class="control"><button class="btn" id="syncNow" type="button">Sync now</button></div></div>
-      <div class="setting"><div><div class="setting-title">Export settings</div><div class="setting-desc">Download a JSON backup of your preferences.</div></div><div class="control"><button class="btn" id="exportBtn" type="button">Export JSON</button></div></div>
-      <div class="setting"><div><div class="setting-title">Import settings</div><div class="setting-desc">Load a previously exported Snowballz settings JSON file.</div></div><div class="control"><button class="btn" id="importBtn" type="button">Import JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
-    </div>
-    <div class="bottom-actions"><button class="btn danger" id="resetBottom" type="button">Reset all settings</button><button class="btn primary" id="doneBtn" type="button">Back to Snowballz</button></div>
-  </section>
-</main>
-</div>
-
-<!-- Load the actual settings engine before this page's controller. -->
+<header class="top"><div><div class="eyebrow">PERSONALIZE YOUR EXPERIENCE</div><h1>Settings</h1><p class="sub">Make Snowballz feel the way you want.</p></div><div class="actions"><button class="btn" id="resetTop" type="button">Reset defaults</button></div></header>
+<div class="status" aria-live="polite"><span class="dot error" id="statusDot"></span><span id="statusText">Settings engine not found. Put sz-theme.js beside settings.html.</span></div>
+<section class="section" id="appearance"><div class="section-head"><h2>Appearance</h2><p>Themes, custom colors, backgrounds, typography and layout styling.</p></div><div class="panel" id="appearanceControls"></div></section>
+<section class="section" id="effects"><div class="section-head"><h2>Effects</h2><p>Ambient animations, cursor effects and scrollbar styling.</p></div><div class="panel" id="effectsControls"></div></section>
+<section class="section" id="interface"><div class="section-head"><h2>Interface</h2><p>Game library, cards, navigation and chat presentation.</p></div><div class="panel" id="interfaceControls"></div></section>
+<section class="section" id="accessibility"><div class="section-head"><h2>Accessibility</h2><p>Comfort, readability and keyboard navigation.</p></div><div class="panel" id="accessibilityControls"></div></section>
+<section class="section" id="cloak"><div class="section-head"><h2>Tab &amp; privacy</h2><p>Optional tab appearance, blank-tab launching and panic shortcut settings.</p></div><div class="note">Browser popup settings can prevent a blank tab from opening automatically. Panic shortcut behavior depends on browser keyboard-event handling.</div><div class="panel" id="cloakControls"></div></section>
+<section class="section" id="data"><div class="section-head"><h2>Data &amp; sync</h2><p>Export, import or manually refresh your saved preferences.</p></div>
+<div class="panel">
+<div class="setting"><div><div class="setting-title">Cloud sync</div><div class="setting-desc">Uses the Supabase sync already configured in sz-theme.js.</div></div><div class="control"><button class="btn" id="syncNow" type="button">Sync now</button></div></div>
+<div class="setting"><div><div class="setting-title">Export settings</div><div class="setting-desc">Download a JSON backup.</div></div><div class="control"><button class="btn" id="exportBtn" type="button">Export JSON</button></div></div>
+<div class="setting"><div><div class="setting-title">Import settings</div><div class="setting-desc">Load a Snowballz JSON backup.</div></div><div class="control"><button class="btn" id="importBtn" type="button">Import JSON</button><input id="importFile" class="hidden-file" type="file" accept="application/json,.json"></div></div>
+</div><div class="bottom-actions"><button class="btn danger" id="resetBottom" type="button">Reset all settings</button><button class="btn primary" id="doneBtn" type="button">Back to Snowballz</button></div>
+</section>
+</main></div>
 <script src="sz-theme.js"></script>
 <script>
 (function(){
 'use strict';
-var api=window.szSettings;
-var $=function(id){return document.getElementById(id);};
-var dot=$('statusDot'),statusText=$('statusText');
+var api=window.szSettings,$=function(id){return document.getElementById(id);};
+var dot=$('statusDot'),status=$('statusText');
+if(!api){dot.className='dot error';status.textContent='Settings engine not found. Put sz-theme.js beside settings.html.';return;}
 
-if(!api){
-  statusText.textContent='Settings engine not found. Put sz-theme.js beside settings.html and make sure the filename matches.';
-  dot.className='dot error';
-  return;
-}
-
+/* This is the complete original Snowballz settings catalogue.
+   Legacy controls are retained in the page; engine support for newer legacy
+   keys must be added to sz-theme.js before those particular values can apply. */
 var groups={
- appearance:[
-  {path:'theme.preset',title:'Color theme',desc:'Choose a built-in Snowballz palette.',type:'select',options:{midnight:'Midnight',snow:'Snow / Light',ocean:'Ocean',forest:'Forest',sunset:'Sunset',grape:'Grape',rose:'Rose',cyber:'Cyber',nord:'Nord',dracula:'Dracula',mocha:'Mocha',mono:'Monochrome',mint:'Mint',sky:'Sky',blush:'Blush'}},
-  {path:'theme.accent',title:'Accent color',desc:'Optional custom accent. Clear it to use the theme default.',type:'colorText'},
-  {path:'theme.bg',title:'Background color override',desc:'Optional hex color, such as #10131a. Clear to use the preset.',type:'text'},
-  {path:'theme.surface',title:'Panel color override',desc:'Optional hex color for panels and surfaces.',type:'text'},
-  {path:'theme.text',title:'Text color override',desc:'Optional hex color for primary text.',type:'text'},
-  {path:'bgfx.style',title:'Background effect',desc:'Choose the page background layer.',type:'select',options:{glow:'Soft glow',solid:'Solid',aurora:'Aurora',grid:'Grid',dots:'Dots',image:'Image'}},
-  {path:'bgfx.image',title:'Background image URL',desc:'Used when Background effect is Image.',type:'url'},
-  {path:'bgfx.dim',title:'Image dim amount',type:'range',min:0,max:95,step:1,suffix:'%'},
-  {path:'bgfx.blur',title:'Image blur',type:'range',min:0,max:30,step:1,suffix:'px'},
-  {path:'font.family',title:'Interface font',type:'select',options:{archivo:'Archivo (default)',inter:'Inter',poppins:'Poppins',space:'Space Grotesk',nunito:'Nunito',atkinson:'Atkinson Hyperlegible',lora:'Lora',jetbrains:'JetBrains Mono',system:'System default',mono:'System monospace'}},
-  {path:'font.scale',title:'Text scale',desc:'Overall interface text scale.',type:'range',min:80,max:130,step:1,suffix:'%'}
- ],
- effects:[
-  {path:'fx.on',title:'Enable particles',desc:'Turn animated particles on or off.',type:'toggle'},
-  {path:'fx.type',title:'Particle style',type:'select',options:{snow:'Snow',flakes:'Snowflakes',stars:'Stars',rain:'Rain',bubbles:'Bubbles',fireflies:'Fireflies',embers:'Embers',confetti:'Confetti',hearts:'Hearts',none:'None'}},
-  {path:'fx.count',title:'Particle amount',type:'range',min:10,max:250,step:5,suffix:'%'},
-  {path:'fx.speed',title:'Particle speed',type:'range',min:10,max:300,step:5,suffix:'%'},
-  {path:'fx.size',title:'Particle size',type:'range',min:25,max:250,step:5,suffix:'%'},
-  {path:'fx.opacity',title:'Particle opacity',type:'range',min:10,max:100,step:5,suffix:'%'},
-  {path:'fx.wind',title:'Wind direction',desc:'Negative values move left; positive values move right.',type:'range',min:-100,max:100,step:5,suffix:'%'},
-  {path:'fx.color',title:'Particle color',desc:'Optional hex color. Clear for automatic theme color.',type:'colorText'}
- ],
- interface:[
-  {path:'ui.radius',title:'Corner style',type:'select',options:{soft:'Soft',sharp:'Sharp',square:'Square',round:'Round'}},
-  {path:'ui.density',title:'Layout density',type:'select',options:{normal:'Normal',compact:'Compact',roomy:'Roomy'}},
-  {path:'ui.cols',title:'Game grid columns',desc:'0 uses the site default.',type:'number',min:0,max:12,step:1},
-  {path:'ui.sidebar',title:'Sidebar',type:'select',options:{full:'Full',icons:'Icons only',hidden:'Hidden'}},
-  {path:'ui.width',title:'Content width',type:'select',options:{full:'Full width',boxed:'Boxed'}},
-  {path:'ui.names',title:'Show game names',type:'toggle'},
-  {path:'ui.live',title:'Show live badges',type:'toggle'},
-  {path:'ui.colorThumbs',title:'Full-color thumbnails',desc:'Disable grayscale artwork styling.',type:'toggle'},
-  {path:'ui.hover',title:'Card hover animations',type:'toggle'},
-  {path:'ui.stage',title:'Show featured stage',type:'toggle'},
-  {path:'ui.newRow',title:'Show new games section',type:'toggle'},
-  {path:'ui.starredRow',title:'Show starred section',type:'toggle'},
-  {path:'ui.popularRow',title:'Show popular section',type:'toggle'},
-  {path:'ui.stats',title:'Show statistics',type:'toggle'},
-  {path:'ui.scrollbar',title:'Scrollbar style',type:'select',options:{normal:'Normal',thin:'Thin',hidden:'Hidden'}}
- ],
- accessibility:[
-  {path:'ui.highContrast',title:'High contrast',desc:'Strengthen keyboard focus visibility and contrast.',type:'toggle'},
-  {path:'ui.reduceMotion',title:'Reduce motion',desc:'Disable particle effects and minimize transitions.',type:'toggle'}
- ],
- cloak:[
-  {path:'cloak.tab',title:'Enable tab appearance',desc:'Apply the selected tab title and icon.',type:'toggle'},
-  {path:'cloak.preset',title:'Tab appearance preset',type:'select',options:{'':'None',newtab:'New Tab',notes:'Notes',calc:'Calculator',doc:'Untitled document',weather:'Weather',library:'Library catalog'}},
-  {path:'cloak.title',title:'Custom tab title',desc:'Overrides the preset title when provided.',type:'text'},
-  {path:'cloak.icon',title:'Custom favicon URL',desc:'Overrides the preset icon when provided.',type:'url'},
-  {path:'cloak.onlyBlur',title:'Apply only when tab is away',type:'toggle'},
-  {path:'cloak.autoBlank',title:'Open in about:blank after interaction',desc:'Opens a new blank tab containing this page.',type:'toggle'},
-  {path:'cloak.leave',title:'Redirect original tab to',desc:'Used after the blank tab opens.',type:'url'},
-  {path:'cloak.confirmLeave',title:'Confirm before leaving',desc:'Ask the browser to confirm when navigating away.',type:'toggle'}
- ],
- panic:[
-  {path:'panic.on',title:'Enable panic shortcut',type:'toggle'},
-  {path:'panic.key',title:'Shortcut key',desc:'A single key, such as ` or Escape.',type:'text'},
-  {path:'panic.ctrl',title:'Require Ctrl',type:'toggle'},
-  {path:'panic.alt',title:'Require Alt',type:'toggle'},
-  {path:'panic.shift',title:'Require Shift',type:'toggle'},
-  {path:'panic.url',title:'Panic destination URL',type:'url'}
- ]
+appearance:[
+['theme','Theme','Preset color theme.','select',{dark:'Snowballz Dark',light:'Snowballz Light',midnight:'Midnight',ocean:'Ocean',forest:'Forest',sunset:'Sunset',rose:'Rose',grape:'Grape',cyber:'Cyber',nord:'Nord',dracula:'Dracula',hacker:'Terminal',mono:'Monochrome',arctic:'Arctic',paper:'Paper',mint:'Mint',custom:'Custom'}],
+['accent','Accent color','Override the theme accent; blank uses the default.','colorText'],
+['cMode','Custom theme mode','Light or dark custom palette.','select',{dark:'Dark',light:'Light'}],
+['cBg','Custom background color','','color'],['cSurface','Custom surface color','','color'],['cInk','Custom text color','','color'],
+['bgType','Page background','Select the background layer.','select',{theme:'Use theme',color:'Solid color',gradient:'Gradient',image:'Image URL'}],
+['bgColor','Background color','','color'],
+['bgGradient','Background gradient','Choose a preset gradient.','select',{aurora:'Aurora',sunset:'Sunset',ember:'Ember',mintsea:'Sea',candy:'Candy',noir:'Noir',frost:'Frost',dawn:'Dawn'}],
+['bgImage','Background image URL','Use an HTTPS image URL.','url'],
+['bgBlur','Background image blur','Blur amount in pixels.','range',0,30,1,'px'],
+['bgDim','Background image dim','Dark overlay strength.','range',0,90,1,'%'],
+['panelOpacity','Panel opacity','Transparency of panels.','range',30,100,1,'%'],
+['glassBlur','Glass blur','Backdrop blur strength.','range',0,30,1,'px'],
+['font','Font','Choose the interface font.','select',{default:'Archivo (site default)',system:'System UI',inter:'Inter',poppins:'Poppins',nunito:'Nunito',space:'Space Grotesk',mono:'JetBrains Mono',serif:'Playfair Display',atkinson:'Atkinson Hyperlegible',comic:'Comic Neue'}],
+['uiScale','UI scale','Overall interface scale.','range',80,125,1,'%'],
+['radius','Corner style','Shape of cards and controls.','select',{default:'Site default',sharp:'Sharp',soft:'Soft',round:'Round',extra:'Extra round',pill:'Pill'}]
+],
+effects:[
+['fxOn','Enable effects','Turn particle effects on or off.','toggle'],
+['fx','Particle effect','Choose the animated effect.','select',{none:'None',snow:'Snow',rain:'Rain',stars:'Stars',fireflies:'Fireflies',bubbles:'Bubbles',petals:'Petals',embers:'Embers',matrix:'Matrix'}],
+['fxDensity','Effect density','Number of particles.','range',0.2,2.5,0.1,'×'],
+['fxSpeed','Effect speed','Animation speed.','range',0.2,3,0.1,'×'],
+['fxSize','Effect size','Particle size.','range',0.4,2.5,0.1,'×'],
+['fxColor','Effect color','Blank uses the automatic color.','colorText'],
+['cursor','Cursor style','Choose a pointer style.','select',{default:'Default',crosshair:'Crosshair',snow:'Snowflake',target:'Target',bolt:'Lightning',fire:'Fire',star:'Star'}],
+['cursorGlow','Cursor glow','Show a soft glow around the pointer.','toggle'],
+['glowSize','Cursor glow size','Diameter of the glow.','range',80,600,10,'px'],
+['scrollbars','Styled scrollbars','Use a thinner accent-colored scrollbar.','toggle']
+],
+interface:[
+['compactSidebar','Compact sidebar','Use a narrow icon-only sidebar.','toggle'],
+['noLift','Disable card lift','Disable hover lift animations on cards.','toggle'],
+['cardSize','Game card size','Choose library card sizing.','select',{default:'Site default',large:'Large cards',small:'Small cards'}],
+['colorThumbs','Full-color thumbnails','Do not grayscale game artwork.','toggle'],
+['hideNames','Hide game names','Hide names under game cards.','toggle'],
+['hideLive','Hide live badges','Hide live indicators.','toggle'],
+['hideStats','Hide statistics','Hide game statistics.','toggle'],
+['hideStage','Hide featured stage','Hide the featured hero/stage area.','toggle'],
+['hideNew','Hide new section','Hide the new games section.','toggle'],
+['hidePopular','Hide popular section','Hide the popular games section.','toggle'],
+['chatCompact','Compact chat','Reduce spacing and message size in chat.','toggle'],
+['chatHideTimes','Hide chat timestamps','Hide message timestamps.','toggle']
+],
+accessibility:[
+['reduceMotion','Reduce motion','Minimize animations and transitions.','toggle'],
+['highContrast','High contrast','Increase contrast in selected UI elements.','toggle'],
+['dyslexia','Readable font','Use Atkinson Hyperlegible and increase spacing.','toggle'],
+['underlineLinks','Underline links','Make links easier to identify.','toggle'],
+['bigFocus','Visible focus outline','Use a larger keyboard focus indicator.','toggle']
+],
+cloak:[
+['cloakOn','Enable tab cloak','Change the tab title and favicon.','toggle'],
+['cloakPreset','Tab appearance','Choose a preset identity.','select',{classroom:'Google Classroom',docs:'Google Docs',slides:'Google Slides',drive:'Google Drive',gmail:'Gmail',khan:'Khan Academy',desmos:'Desmos',wiki:'Wikipedia',clever:'Clever',custom:'Custom'}],
+['cloakTitle','Custom tab title','Used when Custom is selected.','text'],
+['cloakIcon','Custom favicon URL','Used when Custom is selected.','url'],
+['cloakMode','When to apply','Always, or only while the tab is away.','select',{always:'Always',away:'When tab is away'}],
+['blankAuto','Auto-open in about:blank','Attempt to open in a blank tab after interaction.','toggle'],
+['blankRedirect','Redirect URL','Destination after opening the blank tab.','url'],
+['panicKey','Panic shortcut','Example: Ctrl+Shift+Q or Alt+KeyX.','text'],
+['panicUrl','Panic destination','URL opened by the panic shortcut.','url'],
+['antiClose','Confirm before leaving','Ask for confirmation when closing or navigating away.','toggle']
+]
 };
-
 var controls={};
-function addRow(target,def){
-  var row=document.createElement('div');row.className='setting';
-  var left=document.createElement('div');
-  var title=document.createElement('div');title.className='setting-title';title.textContent=def.title;left.appendChild(title);
-  if(def.desc){var desc=document.createElement('div');desc.className='setting-desc';desc.textContent=def.desc;left.appendChild(desc);}
-  var wrap=document.createElement('div');wrap.className='control';
-  var input;
-  if(def.type==='toggle'){
-    input=document.createElement('input');input.type='checkbox';input.className='toggle';
-  }else if(def.type==='select'){
-    input=document.createElement('select');
-    Object.keys(def.options).forEach(function(value){
-      var option=document.createElement('option');option.value=value;option.textContent=def.options[value];input.appendChild(option);
-    });
-  }else if(def.type==='range'){
-    input=document.createElement('input');input.type='range';input.min=def.min;input.max=def.max;input.step=def.step;
-  }else{
-    input=document.createElement('input');input.type=def.type==='url'?'url':def.type==='number'?'number':'text';
-    if(def.type==='colorText')input.placeholder='Theme default';
-    if(def.min!==undefined)input.min=def.min;
-    if(def.max!==undefined)input.max=def.max;
-    if(def.step!==undefined)input.step=def.step;
-  }
-  input.id='setting-'+def.path.replace(/\./g,'-');
-  input.addEventListener('change',function(){
-    var value;
-    if(def.type==='toggle')value=input.checked;
-    else if(def.type==='range'||def.type==='number')value=Number(input.value);
-    else value=input.value;
-    if(def.type==='number'&&!Number.isFinite(value))return;
-    api.set(def.path,value);
-  });
-  wrap.appendChild(input);
-  var output=null;
-  if(def.type==='range'){
-    output=document.createElement('span');output.className='range-value';wrap.appendChild(output);
-    input.addEventListener('input',function(){output.textContent=input.value+(def.suffix||'');});
-  }
-  row.appendChild(left);row.appendChild(wrap);target.appendChild(row);
-  controls[def.path]={input:input,output:output,def:def};
+function makeControl(def){
+ var key=def[0],type=def[3],wrap=document.createElement('div');wrap.className='control';
+ var input,output=null;
+ if(type==='toggle'){input=document.createElement('input');input.type='checkbox';input.className='toggle';}
+ else if(type==='select'){input=document.createElement('select');Object.keys(def[4]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=def[4][v];input.appendChild(o);});}
+ else if(type==='range'){input=document.createElement('input');input.type='range';input.min=def[4];input.max=def[5];input.step=def[6];output=document.createElement('span');output.className='range-value';wrap.appendChild(input);wrap.appendChild(output);input.addEventListener('input',function(){output.textContent=input.value+def[7];});}
+ else{input=document.createElement('input');input.type=type==='url'?'url':type==='color'?'color':'text';if(type==='colorText')input.placeholder='Theme default';if(type==='url')input.placeholder='https://…';}
+ input.id='setting-'+key;input.dataset.setting=key;
+ input.addEventListener('change',function(){var value=type==='toggle'?input.checked:(type==='range'?Number(input.value):input.value);saveLegacy(key,value);});
+ if(type!=='range')wrap.appendChild(input);
+ return {wrap:wrap,input:input,output:output,def:def};
 }
-Object.keys(groups).forEach(function(group){
-  var target=$(group==='panic'?'panicControls':group+'Controls');
-  groups[group].forEach(function(def){addRow(target,def);});
-});
-
-function readPath(obj,path){return path.split('.').reduce(function(value,key){return value==null?undefined:value[key];},obj);}
+function saveLegacy(key,value){
+ /* Existing engine settings are mapped to their current nested equivalents.
+    Other original controls are retained under the legacy namespace until
+    sz-theme.js is upgraded to apply them. */
+ var map={
+ theme:'theme.preset',accent:'theme.accent',font:'font.family',uiScale:'font.scale',
+ radius:'ui.radius',colorThumbs:'ui.colorThumbs',reduceMotion:'ui.reduceMotion',
+ highContrast:'ui.highContrast',fxOn:'fx.on',fx:'fx.type',fxColor:'fx.color',
+ cloakOn:'cloak.tab',cloakTitle:'cloak.title',cloakIcon:'cloak.icon',
+ blankAuto:'cloak.autoBlank',blankRedirect:'cloak.leave',antiClose:'cloak.confirmLeave'
+ };
+ var path=map[key]||('legacy.'+key);
+ if(key==='uiScale')value=Number(value);
+ if(key==='fxDensity'||key==='fxSpeed'||key==='fxSize')value=Math.round(Number(value)*100);
+ if(key==='hideNames') {api.set('ui.names',!value);return;}
+ if(key==='hideLive') {api.set('ui.live',!value);return;}
+ if(key==='hideStats') {api.set('ui.stats',!value);return;}
+ if(key==='hideStage') {api.set('ui.stage',!value);return;}
+ if(key==='hideNew') {api.set('ui.newRow',!value);return;}
+ if(key==='hidePopular') {api.set('ui.popularRow',!value);return;}
+ if(key==='noLift') {api.set('ui.hover',!value);return;}
+ if(key==='compactSidebar') {api.set('ui.sidebar',value?'icons':'full');return;}
+ if(key==='scrollbars') {api.set('ui.scrollbar',value?'thin':'normal');return;}
+ if(key==='cloakMode') {api.set('cloak.onlyBlur',value==='away');return;}
+ if(key==='panicKey') {api.set('panic.key',String(value||'`'));return;}
+ api.set(path,value);
+}
+function readPath(obj,path){return path.split('.').reduce(function(v,k){return v==null?undefined:v[k];},obj);}
+function readLegacy(state,key){
+ var map={theme:'theme.preset',accent:'theme.accent',font:'font.family',uiScale:'font.scale',radius:'ui.radius',colorThumbs:'ui.colorThumbs',reduceMotion:'ui.reduceMotion',highContrast:'ui.highContrast',fxOn:'fx.on',fx:'fx.type',fxColor:'fx.color',cloakOn:'cloak.tab',cloakTitle:'cloak.title',cloakIcon:'cloak.icon',blankAuto:'cloak.autoBlank',blankRedirect:'cloak.leave',antiClose:'cloak.confirmLeave',hideNames:'ui.names',hideLive:'ui.live',hideStats:'ui.stats',hideStage:'ui.stage',hideNew:'ui.newRow',hidePopular:'ui.popularRow',noLift:'ui.hover',compactSidebar:'ui.sidebar',scrollbars:'ui.scrollbar'};
+ if(map[key]){var v=readPath(state,map[key]);if(key.indexOf('hide')===0||key==='noLift')return !v;if(key==='compactSidebar')return v==='icons';if(key==='scrollbars')return v==='thin';if(key==='cloakMode')return readPath(state,'cloak.onlyBlur')?'away':'always';return v;}
+ if(key==='fxDensity')return (readPath(state,'fx.count')||100)/100;
+ if(key==='fxSpeed')return (readPath(state,'fx.speed')||100)/100;
+ if(key==='fxSize')return (readPath(state,'fx.size')||100)/100;
+ return readPath(state,'legacy.'+key);
+}
 function render(state){
-  Object.keys(controls).forEach(function(path){
-    var c=controls[path],v=readPath(state,path),d=c.def;
-    if(d.type==='toggle')c.input.checked=!!v;
-    else c.input.value=(v===undefined||v===null)?'':String(v);
-    if(c.output)c.output.textContent=String(v==null?'':v)+(d.suffix||'');
-  });
+ Object.keys(controls).forEach(function(k){var c=controls[k],d=c.def,v=readLegacy(state,k),type=d[3];if(v===undefined||v===null)v=type==='toggle'?false:(type==='range'?d[4]:'');if(type==='toggle')c.input.checked=!!v;else c.input.value=String(v);if(c.output)c.output.textContent=String(v)+(d[7]||'');});
 }
-function setStatus(s){
-  var state=s&&s.state||'local',msg=s&&s.msg||'';
-  dot.className='dot'+(state==='saved'?' cloud':state==='saving'?' saving':state==='error'?' error':'');
-  if(state==='saved')statusText.textContent=msg||'Synced to your account.';
-  else if(state==='saving')statusText.textContent=msg||'Saving settings…';
-  else if(state==='error')statusText.textContent=msg||'Could not sync settings.';
-  else statusText.textContent=msg||'Saved on this device. Sign in to sync across devices.';
-}
-api.onChange(function(state){render(state);});
-api.onStatus(setStatus);
-render(api.all());
-setStatus(api.status());
-
-function reset(){
-  if(window.confirm('Reset all Snowballz settings to their defaults?'))api.reset();
-}
-$('resetTop').addEventListener('click',reset);
-$('resetBottom').addEventListener('click',reset);
-$('syncNow').addEventListener('click',function(){
-  statusText.textContent='Checking your Snowballz account…';
-  api.sync();
-});
-$('exportBtn').addEventListener('click',function(){
-  var blob=new Blob([api.exportJson()],{type:'application/json'});
-  var url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='snowballz-settings.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url);},1000);
-});
+Object.keys(groups).forEach(function(group){var target=$(group+'Controls');groups[group].forEach(function(def){var c=makeControl(def),row=document.createElement('div'),left=document.createElement('div'),title=document.createElement('div'),desc=document.createElement('div');row.className='setting';left.appendChild(title);title.className='setting-title';title.textContent=def[1];if(def[2]){desc.className='setting-desc';desc.textContent=def[2];left.appendChild(desc);}row.appendChild(left);row.appendChild(c.wrap);target.appendChild(row);controls[def[0]]=c;});});
+function setStatus(s){var st=s&&s.state||'local';dot.className='dot'+(st==='saved'?' cloud':st==='saving'?' saving':st==='error'?' error':'');status.textContent=s&&s.msg?s.msg:(st==='saved'?'Synced to your account.':st==='saving'?'Saving settings…':st==='error'?'Could not sync settings.':'Saved on this device.');}
+api.onChange(render);api.onStatus(setStatus);render(api.all());setStatus(api.status());
+function reset(){if(confirm('Reset all Snowballz settings to their defaults?'))api.reset();}
+$('resetTop').addEventListener('click',reset);$('resetBottom').addEventListener('click',reset);
+$('syncNow').addEventListener('click',function(){status.textContent='Checking your Snowballz account…';api.sync();});
+$('exportBtn').addEventListener('click',function(){var blob=new Blob([api.exportJson()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='snowballz-settings.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);});
 $('importBtn').addEventListener('click',function(){$('importFile').click();});
-$('importFile').addEventListener('change',function(){
-  var file=this.files&&this.files[0];if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(){
-    try{api.importJson(String(reader.result));window.alert('Settings imported successfully.');}
-    catch(error){window.alert('Could not import settings: '+(error.message||error));}
-  };
-  reader.onerror=function(){window.alert('Could not read that file.');};
-  reader.readAsText(file);this.value='';
-});
+$('importFile').addEventListener('change',function(){var file=this.files&&this.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){try{api.importJson(String(reader.result));alert('Settings imported successfully.');}catch(e){alert('Could not import settings: '+(e.message||e));}};reader.onerror=function(){alert('Could not read that file.');};reader.readAsText(file);this.value='';});
 $('doneBtn').addEventListener('click',function(){location.href='index.html';});
-var links=document.querySelectorAll('nav a');
-links.forEach(function(link){
-  link.addEventListener('click',function(){
-    links.forEach(function(item){item.classList.remove('active');});
-    link.classList.add('active');
-  });
-});
+document.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){document.querySelectorAll('nav a').forEach(function(x){x.classList.remove('active');});a.classList.add('active');});});
 api.watchAuth();
 })();
 </script>
-</body>
-</html>
+
+<script>globalThis.__codexVisualizationInitialGlobals={"statePersistence":"none","stateModelContext":"none","visualizationStyleVariables":{"--accent":"rgb(19, 52, 99)","--accent-foreground":"rgb(44, 103, 197)","--background":"rgb(0, 0, 0)","--border":"rgba(255, 255, 255, 0.15)","--border-strong":"rgba(255, 255, 255, 0.2)","--card":"color-mix(in oklab, rgb(237, 237, 237) 5%, transparent)","--card-foreground":"rgb(237, 237, 237)","--corner-shape":"round","--control-spacing":"12px","--cursor-interaction":"pointer","--destructive":"rgb(226, 85, 7)","--font-mono":"ui-monospace, SFMono-Regular, \"SF Mono\", menlo, consolas, \"Liberation Mono\", monospace","--font-sans":"-apple-system-body, ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"Apple Color Emoji\", Arial, sans-serif, \"Segoe UI Emoji\", \"Segoe UI Symbol\"","--font-size-base":"16px","--font-weight-normal":"400","--foreground":"rgb(237, 237, 237)","--input":"rgba(255, 255, 255, 0.2)","--muted":"color-mix(in srgb, rgb(237, 237, 237) 10%, transparent)","--muted-foreground":"rgb(175, 175, 175)","--popover":"rgb(48, 48, 48)","--popover-foreground":"rgb(237, 237, 237)","--primary":"rgb(44, 103, 197)","--primary-foreground":"rgb(13, 13, 13)","--radius":"8px","--radius-2xl":"16px","--radius-lg":"8px","--radius-md":"6px","--radius-sm":"4px","--ring":"rgb(2, 133, 255)","--secondary":"rgb(48, 48, 48)","--secondary-foreground":"rgb(237, 237, 237)","--blue":"rgb(2, 133, 255)","--orange":"rgb(251, 106, 34)","--green":"rgb(4, 184, 76)","--red":"rgb(250, 66, 62)","--purple":"rgb(146, 79, 247)","--yellow":"rgb(255, 195, 0)","--visualize-paint-gutter":"0px","--viz-series-1":"rgb(44, 103, 197)","--viz-series-2":"#f79951","--viz-series-3":"#71d689","--viz-series-4":"#f28ec0","--viz-series-5":"#aa90f1","--viz-series-6":"#54ccc2"},"visualizationTheme":"dark"};</script>
+<style id="codex-visualization-host-theme">
+:root {}
+</style>
+<script>
+(() => {
+  // Host colors are defaults; later authored styles can give the same names
+  // their own meaning (for example, --muted as a chart's label color).
+  const hostStyles = document.getElementById("codex-visualization-host-theme");
+  const hostStyle = hostStyles.sheet.cssRules[0].style;
+  // Typography, geometry and interaction cursors still follow the host.
+  const styleForProperty = (property) =>
+    /^--(?:font-|radius|corner-shape$|control-spacing$|cursor-interaction$|icon-size$|page-content-inline-inset$|page-header-clearance$|text-page-body$|visualize-paint-gutter$)/.test(property)
+      ? document.documentElement.style
+      : hostStyle;
+  const initialGlobals =
+    globalThis.__codexVisualizationInitialGlobals ?? globalThis.openai;
+  delete globalThis.__codexVisualizationInitialGlobals;
+  if (initialGlobals?.statePersistence != null) {
+    globalThis.openai ??= {};
+    globalThis.openai.statePersistence = initialGlobals.statePersistence;
+    globalThis.openai.stateModelContext = initialGlobals.stateModelContext ?? "none";
+  }
+  if (!false) {
+    return;
+  }
+  let appliedProperties = [];
+  const applyHostStyleVariables = (styleVariables) => {
+    if (styleVariables == null || typeof styleVariables !== "object") {
+      return;
+    }
+    document.documentElement.toggleAttribute(
+      "data-visualize-page-inline-inset", typeof styleVariables["--page-content-inline-inset"] === "string",
+    );
+    document.documentElement.toggleAttribute(
+      "data-visualize-page-header", typeof styleVariables["--page-header-clearance"] === "string",
+    );
+    document.documentElement.toggleAttribute(
+      "data-visualize-live", typeof styleVariables["--font-line-height-base"] === "string",
+    );
+    for (const property of appliedProperties) {
+      styleForProperty(property).removeProperty(property);
+    }
+    appliedProperties = [];
+    for (const [property, value] of Object.entries(styleVariables)) {
+      if (property.startsWith("--") && typeof value === "string") {
+        styleForProperty(property).setProperty(property, value);
+        appliedProperties.push(property);
+      }
+    }
+  };
+
+  const syncHostStyles = (globals) => {
+    applyHostStyleVariables(globals?.visualizationStyleVariables);
+    if (globals?.visualizationTheme != null) {
+      hostStyles.dataset.visualizationTheme = globals.visualizationTheme;
+    }
+    const sandboxDocument = globalThis.frameElement?.ownerDocument;
+    if (sandboxDocument != null && globals?.visualizationTheme != null) {
+      let colorSchemeMeta = sandboxDocument.querySelector(
+        'meta[name="color-scheme"]',
+      );
+      if (colorSchemeMeta == null) {
+        colorSchemeMeta = sandboxDocument.createElement("meta");
+        colorSchemeMeta.name = "color-scheme";
+        sandboxDocument.head.appendChild(colorSchemeMeta);
+      }
+      colorSchemeMeta.content = globals.visualizationTheme;
+      sandboxDocument.documentElement.style.colorScheme =
+        globals.visualizationTheme;
+      // Paint the host surface behind transparent saved visualization documents.
+      sandboxDocument.documentElement.style.backgroundColor =
+        hostStyle.getPropertyValue("--background");
+    }
+  };
+
+  syncHostStyles(initialGlobals);
+  globalThis.addEventListener("openai:set_globals", (event) => {
+    syncHostStyles(event.detail?.globals);
+  });
+})();
+</script>
+
+
+
+
+<script>
+(() => {
+  const reportEnvironmentError = (value) => {
+    const error = value instanceof Error ? value : new Error(String(value));
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_error__",
+        {
+          message: error.message,
+          name: error.name,
+          stack: error.stack,
+        },
+      )
+      .catch(() => {});
+  };
+  const scriptSourceForRepair = (source) => {
+    if (!source) { return ""; }
+    try {
+      const base = new globalThis.URL("https://visualization.invalid/");
+      const url = new globalThis.URL(source, base);
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        return url.protocol;
+      }
+      url.username = "";
+      url.password = "";
+      url.search = "";
+      url.hash = "";
+      if (url.origin === base.origin && !source.startsWith("//")) {
+        return url.pathname;
+      }
+      return url.href;
+    } catch {
+      return "";
+    }
+  };
+
+  globalThis.addEventListener("error", (event) => {
+    if (event.target?.localName === "script") {
+      // A script's own onerror may render a fallback or load an alternative.
+      // Let that handler run; failures it throws still reach the global error path.
+      const handlesError = typeof event.target.onerror === "function";
+      globalThis.queueMicrotask(() => {
+        if (!handlesError && !event.defaultPrevented) {
+          const source = scriptSourceForRepair(
+            event.target.getAttribute("src")?.trim().slice(0, 2048),
+          );
+          const error = new Error(source
+            ? "Visualization script could not be loaded: " + source
+            : "Visualization script could not be loaded");
+          error.name = "VisualizationScriptLoadError";
+          reportEnvironmentError(error);
+        }
+      });
+    } else if (event.target === globalThis) {
+      // The browser defers resize notifications to another frame; no script threw.
+      if (event.error == null && (
+        event.message === "ResizeObserver loop completed with undelivered notifications." ||
+        event.message === "ResizeObserver loop limit exceeded"
+      )) {
+        return;
+      }
+      reportEnvironmentError(event.error ?? event.message);
+    }
+  }, true);
+  globalThis.addEventListener("unhandledrejection", (event) => {
+    reportEnvironmentError(event.reason);
+  });
+})();
+</script>
+<script id="codex-visualization-variants">
+(() => {
+  let previousSnapshot = "[]";
+  let roots = [];
+  const report = () => {
+    roots = Array.from(
+      document.querySelectorAll(".viz-carousel[data-active-variant]"),
+    ).slice(0, 32);
+    const selectedVariants = roots.flatMap((root, carousel) => {
+      const variant = root.dataset.activeVariant;
+      const label = root.getAttribute("aria-label")?.slice(0, 256);
+      return variant ? [{
+        carousel,
+        ...(label == null ? {} : { label }),
+        variant: variant.slice(0, 256),
+      }] : [];
+    });
+    const snapshot = JSON.stringify(selectedVariants);
+    if (snapshot !== previousSnapshot) {
+      previousSnapshot = snapshot;
+      void globalThis.openai.callTool("__codex_visualization_annotations__", {
+        type: "variants",
+        selectedVariants,
+      }).catch(() => {});
+    }
+  };
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => record.type === "attributes") || roots.some((root) => !root.isConnected)) {
+      report();
+    }
+  });
+  observer.observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-active-variant"],
+  });
+  report();
+  globalThis.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+})();
+</script>
+<script>
+(() => {
+  const selectorInRoot = (target, root) => {
+    const parts = [];
+    for (let element = target; element != null && parts.length < 64; element = element.parentElement) {
+      const id = element.id && globalThis.CSS?.escape?.(element.id);
+      if (id && id.length <= 256) {
+        const selector = ["#" + id, ...parts].join(" > ");
+        const matches = root.querySelectorAll(selector);
+        if (matches.length === 1 && matches[0] === target) {
+          return selector;
+        }
+      }
+      let index = 1;
+      for (let sibling = element.previousElementSibling; sibling != null; sibling = sibling.previousElementSibling) {
+        if (sibling.localName === element.localName) { index += 1; }
+      }
+      const tag = globalThis.CSS?.escape?.(element.localName) ?? element.localName;
+      parts.unshift(tag + ":nth-of-type(" + index + ")");
+      if (parts.join(" > ").length > 1024) { return null; }
+      if (element.parentElement == null) {
+        const selector = parts.join(" > ");
+        const matches = root.querySelectorAll(selector);
+        return matches.length === 1 && matches[0] === target ? selector : null;
+      }
+    }
+    return null;
+  };
+  const describeTarget = (element) => {
+    if (element == null || !element.isConnected) { return undefined; }
+    const tagName = element.localName.toLowerCase();
+    if (!/^[a-z][a-z0-9-]{0,63}$/.test(tagName)) { return undefined; }
+    const parts = [];
+    let current = element;
+    for (let depth = 0; depth < 16; depth += 1) {
+      const root = current.getRootNode();
+      const selector = selectorInRoot(current, root);
+      if (selector == null) { return undefined; }
+      parts.unshift(selector);
+      if (root === document) {
+        const selector = parts.length === 1 ? parts[0] : "shadow:" + parts.join(">>>");
+        if (selector.length > 1024) { return undefined; }
+        const label = (element.getAttribute("aria-label") || element.getAttribute("title") || "")
+          .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ")
+          .replace(/\s+/g, " ").trim().slice(0, 160);
+        return { selector, tagName, ...(label ? { label } : {}) };
+      }
+      if (!(root instanceof ShadowRoot) || root.mode !== "open") { return undefined; }
+      current = root.host;
+    }
+    return undefined;
+  };
+  let previousSnapshot = JSON.stringify({ isHovering: false });
+  const reportHover = (event, isHovering, isTouch = false, target) => {
+    const report = isTouch
+      ? { isHovering: false, pointerType: "touch" }
+      : { isHovering, ...(isHovering && target != null ? { target } : {}) };
+    const snapshot = JSON.stringify(report);
+    if (snapshot === previousSnapshot) {
+      return;
+    }
+    previousSnapshot = snapshot;
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_hover__",
+        { ...report, eventTime: globalThis.performance.timeOrigin + event.timeStamp },
+      )
+      .catch(() => {});
+  };
+
+  let hoveredElement;
+  let isTouchHover = false;
+  let latestHover = null;
+  let latestResetTime = 0;
+  const handlePointerHover = (event) => {
+    const isTouch = event.pointerType === "touch";
+    const element = isTouch ? undefined : event.composedPath().find((element) => element instanceof Element);
+    latestHover = { event, element, isTouch };
+    if (event.type === "pointermove" && element === hoveredElement && isTouch === isTouchHover) {
+      return;
+    }
+    hoveredElement = element;
+    isTouchHover = isTouch;
+    reportHover(event, !isTouch, isTouch, isTouch ? undefined : describeTarget(element));
+  };
+  const clearHover = (event) => {
+    hoveredElement = undefined;
+    isTouchHover = false;
+    latestHover = null;
+    reportHover(event, false);
+  };
+  globalThis.addEventListener("openai:set_globals", (event) => {
+    const resetTime = event.detail?.globals?.visualizationHoverReset;
+    if (typeof resetTime !== "number" || !Number.isFinite(resetTime) || resetTime <= latestResetTime) {
+      return;
+    }
+    latestResetTime = resetTime;
+    const latest = latestHover;
+    hoveredElement = undefined;
+    isTouchHover = false;
+    latestHover = null;
+    previousSnapshot = JSON.stringify({ isHovering: false });
+    // A host-observed exit can arrive after the pointer has already reentered.
+    if (latest != null && globalThis.performance.timeOrigin + latest.event.timeStamp > resetTime) {
+      latestHover = latest;
+      hoveredElement = latest.element;
+      isTouchHover = latest.isTouch;
+      reportHover(latest.event, !latest.isTouch, latest.isTouch,
+        latest.isTouch ? undefined : describeTarget(latest.element));
+    }
+  });
+  globalThis.addEventListener("pointerover", handlePointerHover, { capture: true });
+  // Moves between descendants in one shadow root do not emit pointerover outside
+  // that root. The identity guard avoids selector work while a target is unchanged.
+  globalThis.addEventListener("pointermove", handlePointerHover, { capture: true });
+  globalThis.addEventListener(
+    "pointerout",
+    (event) => {
+      if (event.pointerType !== "touch" && event.relatedTarget == null) {
+        clearHover(event);
+      }
+    },
+    { capture: true },
+  );
+  globalThis.addEventListener("pagehide", clearHover);
+})();
+</script>
+<script>
+(() => {
+  const report = (tool, args) => void globalThis.openai.callTool(tool, args).catch(() => {});
+  const reportInput = (method) => report("__codex_inline_visualization_input__", { method });
+  globalThis.addEventListener("pointerdown", () => reportInput("pointer"), { capture: true });
+  globalThis.addEventListener("keydown", (event) => {
+    if (!event.isComposing && event.key !== "Shift" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      reportInput(["Tab","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key) ? "keyboard-navigation" : "keyboard");
+    }
+  }, { capture: true });
+
+  const bubbledClicks = new WeakSet();
+  const interactiveSelector = [
+    "button", "input", "select", "textarea", "label", "summary", "a[href]",
+    "audio[controls]", "video[controls]", "[onclick]", "[data-visualization-interactive]",
+    '[contenteditable]:not([contenteditable="false"])',
+    ...[
+      "button", "checkbox", "combobox", "gridcell", "link", "listbox",
+      "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio",
+      "scrollbar", "searchbox", "slider", "spinbutton", "switch", "tab",
+      "textbox", "treeitem",
+    ].map((role) => '[role~="' + role + '"]'),
+  ].join(",");
+
+  globalThis.addEventListener("click", (event) => bubbledClicks.add(event));
+  globalThis.addEventListener("click", (event) => {
+    // Capture the path before a control can remove itself. Custom delegated
+    // controls can opt in with data-visualization-interactive.
+    const elements = event.composedPath().filter((target) => target instanceof Element);
+    const control = elements.find((element) => element.matches(interactiveSelector));
+    const widgetControl = event.isTrusted && control != null &&
+      !control.matches('img, [role~="img"]') &&
+      !elements.some((element) => element.matches('a[href], [role~="link"]'));
+    const isInteractiveTarget = control != null || elements.some((element) =>
+      element.hasAttribute("tabindex") && element.tabIndex >= 0) ||
+      (elements[0] != null && getComputedStyle(elements[0]).cursor === "pointer");
+    // Picking a Design target cancels native focus and can leave Escape in the wrapper.
+    if (event.isTrusted && event.button === 0 && globalThis.openai?.visualizationAnnotation?.active &&
+      globalThis.frameElement?.ownerDocument.hasFocus() && !document.hasFocus()) {
+      globalThis.focus();
+    }
+    // Use a task, not a microtask: native dispatch can run microtasks between
+    // listeners. Propagation flags are reset when dispatch finishes:
+    // https://dom.spec.whatwg.org/#concept-event-dispatch
+    globalThis.setTimeout(() => report("__codex_inline_visualization_click__", {
+      ...(widgetControl ? {widgetControl: true} : {}),
+      isInteractive: isInteractiveTarget || event.defaultPrevented ||
+        (event.bubbles && !bubbledClicks.has(event)),
+    }), 0);
+  }, { capture: true });
+})();
+</script>
+<script>
+(() => {
+  const handlesArrows = (element) => element.matches('input, textarea, select, [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="grid"], [role="tree"], [role="tablist"], [role="menu"]') ||
+    (element.scrollWidth > element.clientWidth && ["auto", "scroll"].includes(globalThis.getComputedStyle(element).overflowX));
+  globalThis.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+      event.shiftKey || !["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) {
+      return;
+    }
+    const elements = event.composedPath().filter((node) => node instanceof HTMLElement);
+    if (event.key !== "Escape" && (globalThis.openai?.displayMode !== "fullscreen" ||
+      elements[0]?.matches(":read-write") || elements.some(handlesArrows))) { return; }
+    // Let the widget handle the key before forwarding it across the sandbox.
+    globalThis.setTimeout(() => {
+      if (!event.defaultPrevented && globalThis.openai?.displayMode === "fullscreen") {
+        void globalThis.openai.callTool("__codex_inline_visualization_preview_key__", {
+          key: event.key,
+        }).catch(() => {});
+      }
+    }, 0);
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+<script>
+(() => {
+  const contentRange = document.createRange();
+  let waitingForStreamRoot = false ? document.querySelector("main") : null;
+  const markStreamReady = () => {
+    waitingForStreamRoot = null;
+    globalThis.removeEventListener("openai:set_globals", onStreamGlobals);
+    void globalThis.openai.callTool("__codex_inline_visualization_ready__", {}).catch(() => {});
+  };
+  const onStreamGlobals = (event) => {
+    const update = event.detail?.globals?.__appBlockStream;
+    if (update?.isFinal) {
+      markStreamReady();
+    } else if (update != null) {
+      scheduleHeightReport();
+    }
+  };
+  const measureChild = (child, bodyStyle) => {
+    const rect = child.getBoundingClientRect();
+    // Child margins can collapse above the root without adding to its height.
+    // The host adds body padding separately.
+    return Math.max(child.scrollHeight, rect.height) + Math.max(
+      0,
+      rect.top - document.body.getBoundingClientRect().top - parseFloat(bodyStyle.paddingTop),
+    );
+  };
+  let previousMeasurement = null;
+  let lastReportedHeight;
+  let heightReportTimer = null;
+  const reportHeight = () => {
+    const bodyChildren = Array.from(document.body.children).filter(
+      (element) =>
+        element.tagName !== "SCRIPT" &&
+        element.tagName !== "STYLE" &&
+        element.getAttribute("role") !== "tooltip",
+    );
+    const bodyStyle = globalThis.getComputedStyle(document.body);
+    const viewportWidth = globalThis.innerWidth;
+    const gutter = 2 * parseFloat(bodyStyle.getPropertyValue("--visualize-paint-gutter"));
+    // Follow the host inset even when the guest adds its own body padding.
+    const pageInset = parseFloat(bodyStyle.getPropertyValue("--page-content-inline-inset"));
+    const inlinePadding = Number.isFinite(pageInset) ? 2 * pageInset : gutter;
+    const contentWidth = Math.max(0, Math.round(viewportWidth - (
+      Number.isFinite(inlinePadding) ? inlinePadding : parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight)
+    )));
+    let contentHeight;
+    if (bodyChildren.length === 0) {
+      contentRange.selectNodeContents(document.body);
+      contentHeight = contentRange.getBoundingClientRect().height;
+    } else if (bodyChildren.length === 1) {
+      contentHeight = measureChild(bodyChildren[0], bodyStyle);
+    } else {
+      const bodyTop = document.body.getBoundingClientRect().top;
+      contentHeight = Math.max(
+        ...bodyChildren.map(
+          (bodyChild) => bodyChild.getBoundingClientRect().bottom - bodyTop,
+        ),
+      );
+    }
+    // A short first line is drawable before the chart is tall enough for a graphical preview.
+    // Check before deduplicating height: text can arrive inside a fixed-height empty box.
+    if (waitingForStreamRoot != null && contentWidth > 0 && (
+      contentHeight >= 32 ||
+      (contentHeight > 0 && waitingForStreamRoot.innerText.trim() !== "")
+    )) {
+      markStreamReady();
+    }
+    const viewportHeight = globalThis.innerHeight;
+    const previous = previousMeasurement;
+    const sameWidth = viewportWidth === previous?.viewportWidth && contentWidth === previous.contentWidth;
+    // At fractional zoom, innerHeight and CSS heights can round a pixel apart.
+    const matchesViewport = (height) => Math.abs(height - viewportHeight) <= 1;
+    const root = bodyChildren.length === 1 ? bodyChildren[0] : null;
+    const minimum = root && parseFloat(globalThis.getComputedStyle(root).minHeight);
+    let initialMinimum = matchesViewport(minimum) ? minimum : null;
+    let tracksViewportHeight = false;
+    if (
+      lastReportedHeight > 0 &&
+      initialMinimum != null &&
+      root === previous?.root &&
+      previous.initialMinimum != null
+    ) {
+      // Keep the same minimum while waiting for the host to resize the frame
+      // and when it acknowledges our height with the paint gutter added.
+      if (gutter > 0 && (
+        viewportHeight === previous.viewportHeight ||
+        matchesViewport(Math.ceil(lastReportedHeight) + gutter)
+      )) {
+        initialMinimum = previous.initialMinimum;
+        // A width-based minimum can match the viewport during a drag. Wait
+        // for a height-only resize before treating the match as feedback.
+        tracksViewportHeight = previous.tracksViewportHeight ||
+          (sameWidth && !matchesViewport(previous.viewportHeight));
+      }
+    }
+    previousMeasurement = {
+      contentHeight, contentWidth, viewportHeight, viewportWidth, root, initialMinimum, tracksViewportHeight,
+    };
+
+    // Measure wrapped content at the original minimum. Also correct any
+    // growth reported before the first height-only resize.
+    if (tracksViewportHeight && !matchesViewport(initialMinimum) && matchesViewport(contentHeight)) {
+      if (sameWidth && (previous.tracksViewportHeight || previous.viewportHeight === initialMinimum)) {
+        return;
+      }
+      const authoredStyle = root.getAttribute("style");
+      root.setAttribute("style", root.style.cssText + " min-height: " + initialMinimum + "px !important;");
+      try {
+        contentHeight = measureChild(root, bodyStyle);
+      } finally {
+        if (authoredStyle == null) {
+          root.removeAttribute("style");
+        } else {
+          root.setAttribute("style", authoredStyle);
+        }
+      }
+      if (sameWidth && contentHeight === lastReportedHeight) {
+        return;
+      }
+    } else if (
+      sameWidth &&
+      contentHeight - previous.contentHeight === viewportHeight - previous.viewportHeight
+    ) {
+      return;
+    }
+    lastReportedHeight = contentHeight;
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_height__",
+        { height: contentHeight, width: contentWidth },
+      )
+      .catch(() => {});
+  };
+  const scheduleHeightReport = () => {
+    if (heightReportTimer != null) {
+      return;
+    }
+    // Offscreen frames can suspend animation callbacks while their content loads.
+    heightReportTimer = globalThis.setTimeout(() => {
+      heightReportTimer = null;
+      reportHeight();
+    }, 0);
+  };
+
+  const resizeObserver = new ResizeObserver(scheduleHeightReport);
+  const observeBodyChildren = () => {
+    for (const element of document.body.children) {
+      resizeObserver.observe(element);
+    }
+  };
+  resizeObserver.observe(document.body);
+  observeBodyChildren();
+  new MutationObserver(() => {
+    observeBodyChildren();
+    scheduleHeightReport();
+  }).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class", "height", "width"],
+  });
+  globalThis.addEventListener("resize", scheduleHeightReport);
+  if (waitingForStreamRoot != null) {
+    globalThis.addEventListener("openai:set_globals", onStreamGlobals);
+    if (globalThis.openai?.__appBlockStream?.isFinal) {
+      markStreamReady();
+    }
+  }
+  reportHeight();
+})();
+</script>
+<style>
+html, body {
+  scrollbar-width: none !important;
+  
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }
+</style>
+
+
+</body></html>
