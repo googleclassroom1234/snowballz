@@ -1,0 +1,196 @@
+/* Highway Swerve: the Steal the Heat modes' interface (js/heathud.js). Classes hsh-.
+   Sizes from --hs-u and colours from :root in ui.css; hot cash is warm (orange to red),
+   banked money the calm mint, police red and blue, the safehouse the highway's green. */
+
+:root {
+  --hsh-hot: #ff8a2a;
+  --hsh-hot-hi: #ffd27a;
+  --hsh-police-r: #ff3b3b;
+  --hsh-police-b: #3d7bff;
+  --hsh-safe: #0b6b3c;
+}
+
+.hsh { position: absolute; inset: 0; pointer-events: none; }
+.hsh > * { position: absolute; }
+
+/* The streak, and the payoff that takes its slot when it ends, move down to make room for the stars. */
+.hs-hud--heat .hs-streak, .hs-hud--heat .hs-over { top: calc(var(--hs-u) * 9.2); }
+
+/* Top centre: wanted stars and the eye */
+.hsh-top {
+  left: 50%; top: calc(var(--hs-u) * 1.6);
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: calc(var(--hs-u) * 1.4);
+}
+.hsh-stars { display: flex; gap: calc(var(--hs-u) * 0.3); font-size: max(22px, calc(var(--hs-u) * 4.4)); line-height: 1; }
+.hsh-stars i { font-style: normal; color: rgba(255, 255, 255, 0.2); text-shadow: var(--hs-ts); transition: color 0.2s; }
+.hsh-stars i.hsh-on { color: var(--hs-accent); text-shadow: 0 0 0.3em rgba(255, 210, 31, 0.6), var(--hs-ts); }
+.hsh-stars--flash i.hsh-on { animation: hsh-flash 0.32s steps(2) 8; }
+@keyframes hsh-flash { 50% { color: #fff; } }
+
+.hsh-eye { position: relative; width: max(30px, calc(var(--hs-u) * 5.2)); height: max(30px, calc(var(--hs-u) * 5.2)); color: var(--hs-money); }
+.hsh-eye__i { position: absolute; inset: 22%; display: grid; place-items: center; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); }
+.hsh-eye__i svg { width: 100%; height: 100%; }
+.hsh-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.hsh-ring circle { fill: rgba(8, 11, 15, 0.45); stroke: var(--hs-money); stroke-width: 3; stroke-dasharray: 107; stroke-dashoffset: 107; }
+.hsh-eye--seen { color: var(--hsh-police-r); animation: hsh-seen 0.6s steps(2) infinite; }
+@keyframes hsh-seen { 50% { color: var(--hsh-police-b); } }
+.hsh-eye--off { opacity: 0.35; color: var(--hs-white); }
+.hsh-eye--off .hsh-ring circle { stroke: transparent; }
+
+/* Top right, under the run distance: hot and banked */
+.hsh-money {
+  right: calc(var(--hs-u) * 2.8); top: calc(var(--hs-u) * 7.4);
+  display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--hs-u) * 0.3);
+  font-family: var(--hs-cond); font-style: italic; line-height: 1; text-shadow: var(--hs-ts);
+}
+.hsh-money small { font-size: var(--hs-t1); font-weight: 600; letter-spacing: var(--hs-track); text-transform: uppercase; color: var(--hs-dim); margin-right: 0.6em; }
+.hsh-hot b { font-weight: 600; font-size: max(24px, calc(var(--hs-u) * 5.2)); color: rgba(255, 255, 255, 0.5); }
+.hsh-hot--on b { color: var(--hsh-hot); animation: hsh-pulse 1.1s ease-in-out infinite; }
+.hsh-hot--on small { color: var(--hsh-hot); }
+@keyframes hsh-pulse { 50% { color: var(--hsh-hot-hi); text-shadow: 0 0 0.4em rgba(255, 120, 30, 0.55), var(--hs-ts); } }
+.hsh-bank b { font-weight: 500; font-size: max(16px, calc(var(--hs-u) * 3)); color: var(--hs-money); }
+.hsh-wanted { font-size: var(--hs-t2); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hs-accent); }
+
+/* Bust meter: large and red, under the middle of the picture */
+.hsh-bust {
+  left: 50%; top: 58%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--hs-u) * 0.6);
+  opacity: 0; transition: opacity 0.15s;
+  font-family: var(--hs-cond); font-style: italic; font-weight: 600; letter-spacing: var(--hs-track); text-transform: uppercase;
+  font-size: var(--hs-t3); color: var(--hs-red-hi); text-shadow: var(--hs-ts);
+}
+.hsh-bust--on { opacity: 1; }
+.hsh-bust i { display: block; width: calc(var(--hs-u) * 46); height: max(8px, calc(var(--hs-u) * 1.3)); border-radius: 99px; background: rgba(0, 0, 0, 0.5); box-shadow: inset 0 0 0 var(--hs-hair) rgba(255, 90, 90, 0.7); overflow: hidden; }
+.hsh-bust b { display: block; height: 100%; background: linear-gradient(90deg, #ff7a3c, var(--hs-red)); transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 1em var(--hs-red); }
+
+/* A road sign for the next safehouse or roadblock: top centre, under the streak chain, where the eye already is */
+.hsh-sign {
+  left: 50%; top: calc(var(--hs-u) * 20.5); transform: translateX(-50%);
+  display: none; flex-direction: column; align-items: center; text-align: center; white-space: nowrap;
+  padding: calc(var(--hs-u) * 0.9) calc(var(--hs-u) * 2.8) calc(var(--hs-u) * 1);
+  border-radius: calc(var(--hs-r) * 1.6); border: max(3px, calc(var(--hs-u) * 0.4)) solid #fff;
+  outline: max(1px, calc(var(--hs-u) * 0.15)) solid rgba(0, 0, 0, 0.55); outline-offset: -1px;
+  font-family: var(--hs-cond); font-style: italic; line-height: 1.02; text-transform: uppercase; color: #fff;
+  box-shadow: 0 0.35em 1.2em rgba(0, 0, 0, 0.55);
+}
+.hsh-sign--on { display: flex; animation: hsh-sign-in 0.28s cubic-bezier(.2,.8,.3,1); }
+@keyframes hsh-sign-in { from { opacity: 0; transform: translateX(-50%) translateY(-0.5em) scale(0.92); } }
+.hsh-sign b { font-weight: 700; font-size: max(22px, calc(var(--hs-u) * 5)); letter-spacing: 0.05em; text-shadow: 0 0.04em 0.08em rgba(0, 0, 0, 0.5); }
+.hsh-sign span { font-weight: 600; font-size: max(13px, calc(var(--hs-u) * 2.4)); letter-spacing: 0.14em; opacity: 0.95; }
+.hsh-sign span:empty { display: none; }
+.hsh-sign--safe { background: var(--hsh-safe); }
+.hsh-sign--closed { background: #8a1414; animation: hsh-closed 0.8s steps(2) infinite; }
+.hsh-sign--safe.hsh-sign--on { box-shadow: 0 0 1.6em rgba(24, 255, 140, 0.45), 0 0.35em 1.2em rgba(0, 0, 0, 0.55); }
+@keyframes hsh-closed { 50% { background: #5a0c0c; } }
+.hsh-sign--block { background: #1d3f8f; border-color: var(--hs-accent); }
+.hsh-sign--spike { background: #2a2d33; border-color: var(--hs-accent); }
+
+/* Big moments: a compact banner high on the screen, over the sky, so the road stays clear.
+   (BUSTED stays large: the game freezes for it.) */
+.hsh-big {
+  left: 50%; top: calc(var(--hs-u) * 34.5); transform: translateX(-50%);
+  display: none; flex-direction: column; align-items: center; white-space: nowrap;
+  padding: calc(var(--hs-u) * 0.7) calc(var(--hs-u) * 2.2) calc(var(--hs-u) * 0.8);
+  border-radius: var(--hs-r-lg); background: var(--hs-glass-hi); box-shadow: inset 0 0 0 var(--hs-hair) var(--hs-line);
+  font-family: var(--hs-cond); font-style: italic; text-transform: uppercase; text-shadow: var(--hs-ts-big); line-height: 0.95;
+}
+.hsh-big--on { display: flex; }
+.hsh-big small { font-size: var(--hs-t3); font-weight: 600; letter-spacing: 0.14em; }
+.hsh-big b { font-size: max(26px, calc(var(--hs-u) * 5.6)); font-weight: 600; }
+.hsh-big--bank { color: var(--hs-money); }
+.hsh-big--bust b, .hsh-big--loss b, .hsh-big--robbed b { color: var(--hs-red); }
+.hsh-big--bust { top: 40%; transform: translate(-50%, -50%); padding: 0; background: none; box-shadow: none; text-shadow: var(--hs-ts-big); }
+.hsh-big--bust small { font-size: max(18px, calc(var(--hs-u) * 3.4)); }
+.hsh-big--bust b { font-size: max(64px, calc(var(--hs-u) * 15)); letter-spacing: 0.04em; }
+.hsh-big--star { color: var(--hs-accent); }
+.hsh-big--steal { color: var(--hsh-hot); }
+
+/* Small notes: low centre, just above the car, so they are read without looking away from the road */
+.hsh-note {
+  left: 50%; top: 66%; transform: translateX(-50%); max-width: 92%; text-align: center;
+  padding: calc(var(--hs-u) * 0.6) calc(var(--hs-u) * 1.8);
+  border-radius: 99px; background: var(--hs-glass-hi); box-shadow: inset 0 0 0 var(--hs-hair) var(--hs-line);
+  font-family: var(--hs-cond); font-style: italic; font-weight: 600; font-size: max(15px, calc(var(--hs-u) * 3));
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--hs-accent); text-shadow: var(--hs-ts);
+  opacity: 0; transition: opacity 0.2s;
+}
+.hsh-note--on { opacity: 1; }
+.hsh-note--bad { color: var(--hs-red-hi); box-shadow: inset 0 0 0 var(--hs-hair) rgba(255, 90, 90, 0.5); }
+
+/* Run-end screen */
+.hsh-sum {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
+  background: rgba(4, 5, 8, 0.72); backdrop-filter: blur(6px);
+  font-family: var(--hs-font); color: var(--hs-white); pointer-events: auto; overflow: auto;
+}
+.hsh-sum__panel {
+  width: min(880px, 100%); padding: clamp(16px, 3vw, 32px);
+  border-radius: var(--hs-r-lg); background: rgba(12, 15, 21, 0.86); box-shadow: inset 0 0 0 1px var(--hs-line);
+}
+.hsh-sum__k { margin: 0 0 10px; font: italic 600 var(--hs-t2) var(--hs-cond); letter-spacing: var(--hs-track); text-transform: uppercase; color: var(--hs-dim); }
+.hsh-sum__money { display: flex; gap: clamp(18px, 5vw, 60px); flex-wrap: wrap; margin-bottom: 16px; font-family: var(--hs-cond); font-style: italic; line-height: 1; }
+.hsh-sum__money small { display: block; font-size: var(--hs-t1); font-weight: 600; letter-spacing: var(--hs-track); text-transform: uppercase; color: var(--hs-dim); }
+.hsh-sum__money b { font-size: clamp(34px, 6vw, 64px); font-weight: 500; }
+.hsh-sum__banked b { color: var(--hs-money); }
+.hsh-sum__lost b { color: var(--hs-red-hi); }
+.hsh-sum__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+@media (max-width: 640px) { .hsh-sum__cols { grid-template-columns: 1fr; } }
+.hsh-sum__cols ul { list-style: none; margin: 0; padding: 0; }
+.hsh-sum__cols li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--hs-row-hi); font-size: 14px; }
+.hsh-sum__cols li span { color: var(--hs-dim); }
+.hsh-sum__cols li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hsh-sum__all { margin: 14px 0 0; font-size: 13px; color: var(--hs-dim); }
+.hsh-sum__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+.hsh-btn {
+  min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--hs-r); cursor: pointer;
+  font: italic 600 var(--hs-t3) var(--hs-cond); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--hs-row-hi); color: var(--hs-white); box-shadow: inset 0 0 0 1px var(--hs-line-hi);
+}
+.hsh-btn--go { background: var(--hs-green); }
+.hsh-btn:focus-visible, .hsh-btn:focus { outline: none; background: var(--hs-focus); color: var(--hs-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hsh-stars--flash i.hsh-on, .hsh-eye--seen, .hsh-hot--on b, .hsh-sign--closed, .hsh-sign--on { animation: none; }
+}
+
+/* The pause menu's warning when leaving would lose hot cash (menu.js pauseNote). */
+.hs-mnote { margin: 0 0 calc(var(--hs-u) * 1.2); font: italic 600 var(--hs-t3) var(--hs-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hsh-hot); text-shadow: var(--hs-ts); }
+
+/* Bounty (stage 2): tags over the AI drivers and the lock bar */
+.hsh-tags { position: absolute; inset: 0; }
+.hsh-tag {
+  position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; opacity: 0;
+  padding-bottom: calc(var(--hs-u) * 0.3); font-family: var(--hs-cond); font-style: italic; line-height: 1.05; white-space: nowrap;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 8px rgba(0, 0, 0, 0.45);
+  transition: opacity 160ms ease-out; will-change: transform, opacity; pointer-events: none;
+}
+.hsh-tag b { font-weight: 600; font-size: max(11px, calc(var(--hs-u) * 1.55)); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.92); }
+.hsh-tag span { font-weight: 600; font-size: max(10px, calc(var(--hs-u) * 1.4)); letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); }
+.hsh-tag span:empty { display: none; }
+.hsh-tag--human b { color: #93ff8f; }                     /* another player (the Roblox version's colour) */
+.hsh-tag--wanted span { color: var(--hsh-hot-hi); }
+.hsh-tag--wanted b { color: var(--hsh-hot); }
+.hsh-tag--hunt b, .hsh-tag--hunt span { color: #c58bff; }
+.hsh-tag--immune span { color: var(--hs-dim); }
+@media (prefers-reduced-motion: reduce) { .hsh-tag { transition: none; } }
+
+.hsh-lock {
+  left: 50%; top: calc(var(--hs-u) * 28); transform: translateX(-50%);
+  display: none; flex-direction: column; align-items: center; gap: calc(var(--hs-u) * 0.5);
+  font-family: var(--hs-cond); font-style: italic; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: max(14px, calc(var(--hs-u) * 2.4)); color: var(--hsh-hot); text-shadow: var(--hs-ts);
+}
+.hsh-lock--on { display: flex; }
+.hsh-lock i { display: block; width: calc(var(--hs-u) * 34); height: max(6px, calc(var(--hs-u) * 1)); border-radius: 99px; background: rgba(0, 0, 0, 0.5); box-shadow: inset 0 0 0 var(--hs-hair) var(--hs-line-hi); overflow: hidden; }
+.hsh-lock b { display: block; height: 100%; background: linear-gradient(90deg, var(--hsh-hot), var(--hsh-hot-hi)); transform-origin: 0 50%; transform: scaleX(0); }
+.hsh-lock--robbed { color: var(--hs-red-hi); }
+.hsh-lock--robbed b { background: linear-gradient(90deg, #ff7a3c, var(--hs-red)); }
+
+/* Bounty Online's Players screen in the pause menu (menu.js _drawPlayers): a row per player, its name
+   then Report and Vote to remove. */
+.hs-mpanel--players, .hs-mpanel--report { width: min(100%, max(480px, calc(var(--hs-u) * 72))); }
+.hs-prow { display: flex; align-items: center; gap: calc(var(--hs-u) * 1); padding: calc(var(--hs-u) * 0.6) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.hs-prow__n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--hs-cond); font-style: italic; font-weight: 600; font-size: var(--hs-t3); color: var(--hs-white); }
+.hs-prow .hs-mback--plain { margin: 0; flex: none; }
+.hs-mpanel--players .hs-mnote { text-align: left; color: var(--hs-dim); }

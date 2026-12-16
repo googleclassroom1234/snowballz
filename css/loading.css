@@ -1,0 +1,113 @@
+/* Highway Swerve: the loading screen's two parts (js/loading.js). Classes hsld-. The sign and its bar
+   keep ui.css's .hs-load look; the cluster is a picture laid over the screen to cover it, everything
+   on it placed in its own pixels (percentages of its 1920 x 1080 frame), so the dials line up on any
+   screen shape. Only transforms and opacities move. Sizes from --hs-u and tokens from ui.css :root. */
+
+.hsld { display: block; background: var(--hs-ink); container-type: size; }
+.hsld > * { position: absolute; }
+
+/* -------------------------------------------------------------- the sign, first */
+.hsld-sign {
+  inset: 0;
+  z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--hs-u) * 5);
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 108%, rgba(12, 124, 69, 0.16), transparent 70%),
+    linear-gradient(#0b0e13, #050608);
+  transition: opacity 0.45s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.hsld--dash .hsld-sign { opacity: 0; }
+
+/* -------------------------------------------------------------- the cluster, under it */
+.hsld-dash { inset: 0; z-index: 1; overflow: hidden; container-type: size; }
+/* Covers the screen; on a tall screen it stays wide enough for both dials, and fades top and bottom. */
+.hsld-art {
+  position: absolute; left: 50%; top: 50%;
+  width: min(max(100cqw, 177.78cqh), 128cqw);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+@container (aspect-ratio < 1.389) {
+  .hsld-art { -webkit-mask: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+}
+.hsld-art img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
+.hsld-bg { inset: 0; width: 100%; height: 100%; }
+.hsld-dial { position: absolute; aspect-ratio: 1; }
+.hsld-dial > img, .hsld-needle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hsld-lit { opacity: 0; }
+.hsld--lit .hsld-lit { opacity: 1; }
+.hsld-needle { will-change: transform; }
+.hsld-needle .hsld-blade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hsld-dial > .hsld-hub { inset: auto; left: 50%; top: 50%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+/* the rev needle trembles a little while it follows the loading: 40 revs either way */
+.hsld--follow .hsld-needle--tach .hsld-blade { animation: hsld-tremble 0.37s ease-in-out infinite alternate; }
+@keyframes hsld-tremble { from { transform: rotate(-1.25deg); } to { transform: rotate(1.25deg); } }
+/* warning lamps: white cells of lamps.webp used as a mask over their colour */
+.hsld-lamp {
+  position: absolute; aspect-ratio: 1; opacity: 0;
+  background: var(--c);
+  -webkit-mask: var(--lamps) no-repeat calc(var(--cell) * 20%) 0 / 600% 100%;
+  mask: var(--lamps) no-repeat calc(var(--cell) * 20%) 0 / 600% 100%;
+}
+.hsld--lit .hsld-lamp { opacity: 1; }
+.hsld--lit.hsld--off .hsld-lamp { opacity: 0; }
+.hsld-lcd {
+  position: absolute; display: grid; place-items: center; opacity: 0;
+  font-family: var(--hs-mono); font-weight: 700; font-size: calc(100cqw * 34 / 1920); line-height: 1;
+  color: var(--hs-cyan); text-shadow: 0 0 0.35em rgba(127, 220, 255, 0.55);
+}
+.hsld--lit .hsld-lcd { opacity: 0.9; }
+
+/* -------------------------------------------------------------- over both: the card, the sign in the corner */
+.hsld-over { inset: 0; z-index: 3; pointer-events: none; }
+.hsld-over > * { opacity: 0; transition: opacity 0.4s cubic-bezier(0.25, 0.6, 0.35, 1) 0.3s; }
+.hsld--dash .hsld-over > * { opacity: 1; }
+.hsld-card {
+  position: absolute; left: 50%; bottom: calc(var(--hs-u) * 9.5);
+  width: min(92%, calc(var(--hs-u) * 76));
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: calc(var(--hs-u) * 2.4);
+  padding: calc(var(--hs-u) * 2) calc(var(--hs-u) * 2.6) calc(var(--hs-u) * 1.9);
+  border-radius: var(--hs-r);
+  background: var(--hs-glass-hi);
+  box-shadow: inset 0 0 0 var(--hs-hair) var(--hs-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+.hsld-line { position: absolute; left: calc(var(--hs-u) * 0.6); right: calc(var(--hs-u) * 0.6); top: 0; }
+.hsld-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--hs-u) * 0.5); font-family: var(--hs-cond); font-style: italic; text-transform: uppercase; white-space: nowrap; }
+.hsld-car { font-size: var(--hs-t2); font-weight: 600; letter-spacing: 0.14em; color: var(--hs-dim); overflow: hidden; text-overflow: ellipsis; }
+.hsld-car:empty::before { content: 'Highway Swerve'; }
+.hsld-what { font-size: var(--hs-t5); font-weight: 600; line-height: 1; letter-spacing: 0.02em; color: var(--hs-white); overflow: hidden; text-overflow: ellipsis; }
+.hsld-pct {
+  flex: none; min-width: 3.2em; text-align: right;
+  padding-left: calc(var(--hs-u) * 2.4); border-left: var(--hs-hair) solid var(--hs-line);
+  font-family: var(--hs-cond); font-style: italic; font-weight: 400; font-size: var(--hs-t6); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.hsld-corner { position: absolute; left: calc(var(--hs-u) * 3.5); bottom: calc(var(--hs-u) * 3.5); }
+.hsld-corner .hs-brand { transform: none; }
+@container (max-width: 900px) { .hsld-corner { display: none; } }
+
+.hsld .hs-load__tips { z-index: 3; bottom: calc(var(--hs-u) * 3.6); }
+@media (hover: none) and (pointer: coarse) { .hsld .hs-load__tips { display: none; } .hsld-card { bottom: calc(var(--hs-u) * 4); } }
+/* (on a tall screen the keys would wrap into the card) */
+@container (aspect-ratio < 1) { .hsld .hs-load__tips { display: none; } .hsld-card { bottom: calc(var(--hs-u) * 4); } }
+
+.hsld-skip {
+  z-index: 4; right: calc(var(--hs-u) * 3.5); bottom: calc(var(--hs-u) * 3.2);
+  padding: calc(var(--hs-u) * 1.1) calc(var(--hs-u) * 2.6) calc(var(--hs-u) * 1);
+  border-radius: var(--hs-r-sm);
+  background: var(--hs-glass-hi); box-shadow: inset 0 0 0 var(--hs-hair) var(--hs-line-hi);
+  font-family: var(--hs-cond); font-style: italic; font-weight: 600; font-size: var(--hs-t3); letter-spacing: 0.14em; text-transform: uppercase; color: var(--hs-white);
+  pointer-events: auto; cursor: pointer;
+}
+.hsld-skip[hidden] { display: none; }
+.hsld-skip:hover, .hsld-skip:focus-visible { background: var(--hs-white); color: var(--hs-ink); outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hsld-sign, .hsld-over > * { transition-duration: 0.2s; transition-delay: 0s; }
+  .hsld .hsld-blade { animation: none !important; }
+  .hsld-needle { transition: none !important; }
+}
