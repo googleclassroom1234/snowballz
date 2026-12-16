@@ -1,0 +1,153 @@
+/* Highway Swerve: the garage screen (js/garage.js), laid out after the Roblox version's
+   (2026-12-11). Built from the garage kit in ui.css (.hs-label, .hs-badge, .hs-focusbar,
+   .hs-signbtn, .hs-lanebar, .hs-stat, .hs-route, .hs-shade). No boxes: type is set on the
+   garage, over a dark shade at the edges. The middle stays clear for the car. */
+
+.hs-garage { z-index: 20; }
+.hs-garage:not(.hs-garage--open) > :not(.hs-loading) { display: none; }
+.hs-garage--open {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(250px, calc(var(--hs-u) * 40)) minmax(0, 1fr) minmax(290px, calc(var(--hs-u) * 46));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'top top top' 'menu . car' 'rail rail go';
+  column-gap: calc(var(--hs-u) * 2.4);
+  padding: calc(var(--hs-u) * 2.2) calc(var(--hs-u) * 2.6) calc(var(--hs-u) * 2.4);
+}
+.hs-garage > :not(.hs-loading):not(.hs-shade) { position: relative; }
+.hs-garage > .hs-brand, .hs-garage > .hs-note, .hs-gtop .hs-brand, .hs-glevel { pointer-events: none !important; }
+
+/* The top: the game's sign, the level on its route plate, and the cash. */
+.hs-gtop { grid-area: top; display: flex; align-items: center; gap: calc(var(--hs-u) * 2.2); min-width: 0; }
+.hs-gtop .hs-brand { flex: none; }
+.hs-gtop .hs-brand__a { font-size: max(12px, calc(var(--hs-u) * 1.2)); letter-spacing: 0.26em; }      /* (no word under 12 px, the logo's included) */
+.hs-glevel { display: flex; align-items: center; gap: calc(var(--hs-u) * 1.2); flex: none; }
+.hs-glevel[hidden] { display: none; }
+.hs-glevel__t { display: grid; gap: calc(var(--hs-u) * 0.7); }
+.hs-glevel__bar { position: relative; display: block; width: calc(var(--hs-u) * 18); min-width: 110px; height: max(3px, calc(var(--hs-u) * 0.4)); background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.hs-glevel__bar i { position: absolute; inset: 0; background: var(--hs-accent); transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hs-top { display: flex; align-items: center; gap: calc(var(--hs-u) * 2); margin-left: auto; min-width: 0; pointer-events: auto; }
+.hs-top .hs-cash { font-family: var(--hs-cond); font-style: normal; font-size: max(24px, calc(var(--hs-u) * 5)); font-weight: 600; text-shadow: var(--hs-ts-big); }
+.hs-top .hs-cash__v { font-weight: 600; }
+.hs-top .hs-cash__tag { font-weight: 600; color: var(--hs-white); font-size: 1em; }
+.hs-top .hs-cash__delta { right: 0; top: 100%; margin: calc(var(--hs-u) * 0.4) 0 0; font-style: normal; font-size: 0.5em; }
+.hs-gbtn { display: inline-flex; align-items: center; gap: 0.6em; height: max(30px, calc(var(--hs-u) * 4.4)); padding: 0.1em 1em 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.hs-gbtn svg { width: 1.4em; height: 1.4em; }
+.hs-gbtn:hover { background: rgba(255, 255, 255, 0.1); }
+.hs-layer .hs-gbtn:focus { outline: none; background: var(--hs-white); color: var(--hs-ink); text-shadow: none; box-shadow: none; }
+
+/* Purchase and refusal notes: over the rail, in the middle. */
+.hs-garage .hs-note { position: absolute; left: 50%; bottom: calc(var(--hs-u) * 26); }
+
+/* The menu: numbered words down the left. The focused one is the white bar. */
+.hs-gmenu { grid-area: menu; align-self: start; display: flex; flex-direction: column; margin-top: calc(var(--hs-u) * 4.5); pointer-events: auto; }
+.hs-gmenu__item {
+  display: grid; grid-template-columns: calc(var(--hs-u) * 4.2) auto auto minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--hs-u) * 1.1);
+  width: 100%; padding: calc(var(--hs-u) * 0.85) calc(var(--hs-u) * 1.4) calc(var(--hs-u) * 0.65) calc(var(--hs-u) * 1.2);
+  margin-left: calc(var(--hs-u) * -1.2);
+}
+.hs-gmenu__n { text-align: left; }
+.hs-gmenu__w { font-family: var(--hs-cond); font-style: normal; font-size: max(22px, calc(var(--hs-u) * 4.3)); font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; line-height: 0.95; white-space: nowrap; }
+.hs-gmenu__c { margin-left: calc(var(--hs-u) * 0.4); }
+.hs-gmenu__x { white-space: nowrap; }
+.hs-gmenu__x:empty { display: none; }
+.hs-gmenu__k { grid-column: 5; justify-self: end; opacity: 0; transition: opacity 0.12s; }
+.hs-gmenu__item:hover .hs-gmenu__k, .hs-gmenu__item:focus .hs-gmenu__k { opacity: 1; }
+.hs-gmenu__item--full .hs-gmenu__x { color: var(--hs-money); }
+.hs-gmenu__item--off .hs-gmenu__w { color: var(--hs-dim); }
+.hs-layer .hs-gmenu__item--off:focus .hs-gmenu__w { color: rgba(7, 9, 12, 0.55); }
+
+/* Records: small labels over figures, under the menu. */
+.hs-grec { grid-area: menu; align-self: end; display: grid; grid-template-columns: repeat(2, max-content); gap: calc(var(--hs-u) * 1.4) calc(var(--hs-u) * 3.2); margin-bottom: calc(var(--hs-u) * 2.4); }
+.hs-grec > .hs-label:first-child { grid-column: 1 / -1; margin-bottom: calc(var(--hs-u) * -0.4); }
+
+/* The car: its class, rarity and level; its name; the stats as lane lines; the figures; its build. */
+.hs-gcar { grid-area: car; align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--hs-u) * 1.4); min-width: 0; margin-top: calc(var(--hs-u) * 3); text-align: right; }
+.hs-gcar__line { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-gdot { margin: 0 0.6em; font-style: normal; color: var(--hs-faint); }
+.hs-gcar__rar { color: var(--rc); }
+.hs-gcar__rar--grad { background: var(--rg, var(--rc)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.hs-gcar__name { max-width: 100%; font-size: max(34px, calc(var(--hs-u) * 7.4)); text-shadow: var(--hs-ts-big); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.04em; }
+.hs-gcar__bars { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(var(--hs-u) * 1.15) calc(var(--hs-u) * 1.4); width: min(100%, calc(var(--hs-u) * 42)); }
+.hs-gcar__bl { text-align: right; }
+.hs-gcar__figs { display: flex; gap: calc(var(--hs-u) * 4.4); margin-top: calc(var(--hs-u) * 0.6); }
+.hs-gcar__lv { display: grid; justify-items: end; gap: calc(var(--hs-u) * 0.6); }
+.hs-gcar__lv[hidden] { display: none; }
+.hs-gcar__lvbar { position: relative; display: block; width: calc(var(--hs-u) * 22); min-width: 120px; height: max(3px, calc(var(--hs-u) * 0.4)); background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.hs-gcar__lvbar i { position: absolute; inset: 0; background: var(--hs-accent); transform-origin: 0 50%; transition: transform 0.4s; }
+
+/* The build: the paint and each upgrade, one line each, each a way into Customise. */
+.hs-build { display: grid; width: min(100%, calc(var(--hs-u) * 42)); margin-top: calc(var(--hs-u) * 0.4); pointer-events: auto; }
+.hs-build__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: calc(var(--hs-u) * 1.2); min-height: max(26px, calc(var(--hs-u) * 3.5)); padding: 0.1em calc(var(--hs-u) * 0.9) 0; box-shadow: inset 0 calc(var(--hs-hair) * -1) 0 rgba(255, 255, 255, 0.1); }
+.hs-build__l { text-align: left; }
+.hs-build__v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-build__chip { width: 1.1em; height: 1.1em; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+.hs-build__pips { display: inline-flex; gap: 3px; }
+.hs-build__pips i { width: max(8px, calc(var(--hs-u) * 1.1)); height: max(3px, calc(var(--hs-u) * 0.42)); background: currentColor; opacity: 0.2; }
+.hs-build__pips i.hs-on { opacity: 0.95; }
+.hs-build__row--max .hs-build__pips { color: var(--hs-accent); }
+.hs-layer .hs-build__row:focus .hs-build__v { color: var(--hs-ink); }
+.hs-layer .hs-build__row--max:focus .hs-build__pips { color: var(--hs-ink); }
+.hs-build--locked { opacity: 0.4; }
+
+/* The rail: every car along the bottom, no boxes. A lane line under the car shown. */
+.hs-grail { grid-area: rail; align-self: end; display: grid; gap: calc(var(--hs-u) * 0.6); min-width: 0; pointer-events: auto; }
+.hs-grail__head { display: flex; align-items: baseline; gap: calc(var(--hs-u) * 3); padding-left: calc(var(--hs-u) * 0.4); }
+.hs-grail__head b { margin-left: 0.6em; }
+.hs-grail__hint { color: var(--hs-faint); }
+.hs-grail__list {
+  display: flex; gap: calc(var(--hs-u) * 0.4); overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 0 calc(var(--hs-u) * 1.2);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--hs-u) * 2.6), #000 calc(100% - var(--hs-u) * 4), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--hs-u) * 2.6), #000 calc(100% - var(--hs-u) * 4), transparent 100%);
+}
+.hs-grail__list::-webkit-scrollbar { display: none; }
+.hs-rcar {
+  position: relative; flex: none; display: grid; grid-template-rows: auto auto auto; justify-items: start;
+  width: calc(var(--hs-u) * 17); min-width: 104px; padding: 0 calc(var(--hs-u) * 0.6) calc(var(--hs-u) * 1.1);
+}
+.hs-rcar--first:not(:first-child) { margin-left: calc(var(--hs-u) * 2); }
+.hs-rcar__lv { min-height: 1.15em; margin-left: calc(var(--hs-u) * 0.4); }
+.hs-rcar__pic { width: 100%; aspect-ratio: 400 / 220; object-fit: contain; pointer-events: none; transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.16s; filter: drop-shadow(0 0.4em 0.5em rgba(0, 0, 0, 0.45)); }
+.hs-rcar__name { display: flex; align-items: center; gap: 0.6em; max-width: 100%; margin-top: calc(var(--hs-u) * 0.3); padding: 0.18em 0.45em 0.08em; white-space: nowrap; }
+.hs-rcar__name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hs-rcar::after { content: ''; position: absolute; left: calc(var(--hs-u) * 0.6); right: calc(var(--hs-u) * 0.6); bottom: 0; height: max(3px, calc(var(--hs-u) * 0.42)); background: var(--hs-white); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1); box-shadow: 0 0 calc(var(--hs-u) * 0.8) rgba(255, 255, 255, 0.4); }
+.hs-rcar--shown::after { transform: none; }
+.hs-rcar:hover .hs-rcar__pic { transform: translateY(-4%) scale(1.04); }
+.hs-rcar--locked .hs-rcar__pic { filter: grayscale(0.85) brightness(0.45) drop-shadow(0 0.4em 0.5em rgba(0, 0, 0, 0.45)); }
+.hs-rcar--locked .hs-rcar__name { color: var(--hs-dim); }
+.hs-rcar--locked.hs-rcar--shown .hs-rcar__pic { filter: grayscale(0.5) brightness(0.75) drop-shadow(0 0.4em 0.5em rgba(0, 0, 0, 0.45)); }
+.hs-layer .hs-rcar:focus { outline: none; }
+.hs-rcar:focus .hs-rcar__name { background: var(--hs-white); color: var(--hs-ink); text-shadow: none; }
+.hs-rcar:focus .hs-rcar__pic { transform: translateY(-4%) scale(1.06); }
+
+/* DRIVE: the highway sign, bottom right. */
+.hs-go { grid-area: go; align-self: end; justify-self: end; min-width: calc(var(--hs-u) * 34); max-width: 100%; margin-bottom: calc(var(--hs-u) * 0.4); pointer-events: auto; }
+.hs-go--buy .hs-signbtn__main { font-size: max(22px, calc(var(--hs-u) * 4.4)); }
+.hs-go--buy svg { display: none; }
+
+/* A short window: the build gives way to the car's figures, the records shrink. */
+@media (max-height: 820px) {
+  .hs-build { display: none; }
+}
+@media (max-height: 560px) {
+  .hs-grec { display: none; }
+  .hs-gmenu { margin-top: calc(var(--hs-u) * 2); }
+}
+/* A narrow window: the menu loses its keys, the car's columns narrow. */
+@media (max-width: 1100px) {
+  .hs-garage--open { grid-template-columns: minmax(220px, calc(var(--hs-u) * 34)) minmax(0, 1fr) minmax(250px, calc(var(--hs-u) * 40)); column-gap: calc(var(--hs-u) * 1.6); padding-left: calc(var(--hs-u) * 2); padding-right: calc(var(--hs-u) * 2); }
+  .hs-gmenu__k { display: none; }
+  .hs-glevel__bar { min-width: 80px; }
+}
+/* Tall windows and phones held upright: the car's details shrink to their line, name and figures. */
+@media (max-aspect-ratio: 1/1) {
+  .hs-garage--open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'top top' 'menu car' 'rail rail' 'go go'; row-gap: 10px; }
+  .hs-gcar__bars, .hs-build, .hs-gcar__lv, .hs-grec { display: none; }
+  .hs-go { justify-self: stretch; }
+  .hs-glevel__t { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-rcar__pic, .hs-rcar::after, .hs-glevel__bar i, .hs-gcar__lvbar i, .hs-gmenu__k { transition: none; }
+}
