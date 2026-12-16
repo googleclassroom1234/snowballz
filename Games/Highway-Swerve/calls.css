@@ -1,0 +1,43 @@
+/* Highway Swerve: the race that can be joined now (js/calls.js). Classes hs-calls.
+   A small blue services sign with a white edge (.hs-sign, as the brand's guide sign and near.css's
+   road signs; the Roblox version's Calls.BLUE): the race and what is left of the wait on the left, a
+   white JOIN plate with its key on the right (a glass LEAVE once in). On the road at the left, under
+   the challenges; in the garage at the top centre, under its bar. */
+
+.hs-calls {
+  --hs-sign: #1c5fa8;
+  position: fixed;
+  display: none; align-items: center; gap: calc(var(--hs-u) * 1.6);
+  padding: calc(var(--hs-u) * 0.9) calc(var(--hs-u) * 0.9) calc(var(--hs-u) * 0.9) calc(var(--hs-u) * 1.7);
+  border: 0; margin: 0;
+  font-family: var(--hs-cond); font-style: italic; color: var(--hs-white); text-align: left;
+  pointer-events: auto; cursor: pointer;
+  white-space: nowrap;
+}
+.hs-calls--on { display: flex; }
+.hs-calls--road { left: calc(var(--hs-u) * 2.8); top: 46%; }
+.hs-calls--garage { left: 50%; top: calc(var(--hs-u) * 10); transform: translateX(-50%); }
+.hs-calls__txt { display: flex; flex-direction: column; gap: calc(var(--hs-u) * 0.45); min-width: calc(var(--hs-u) * 17); }
+.hs-calls__txt b { font-weight: 600; font-size: var(--hs-t4); line-height: 1; letter-spacing: 0.02em; }
+.hs-calls__txt span { font-style: normal; font-weight: 500; font-size: var(--hs-t2); line-height: 1; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; opacity: 0.92; }
+.hs-calls__go {
+  display: inline-flex; align-items: center; gap: calc(var(--hs-u) * 0.8);
+  padding: calc(var(--hs-u) * 0.8) calc(var(--hs-u) * 1.1) calc(var(--hs-u) * 0.7) calc(var(--hs-u) * 1.4);
+  border-radius: var(--hs-r);
+  background: #f4f6f8; color: var(--hs-ink);
+  font-weight: 600; font-size: var(--hs-t3); letter-spacing: var(--hs-track); text-transform: uppercase; line-height: 1;
+}
+.hs-calls__go .hs-key { font-size: var(--hs-t1); letter-spacing: 0; }
+.hs-calls__go--out { background: rgba(7, 9, 12, 0.42); color: var(--hs-white); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.hs-calls:hover .hs-calls__go { filter: brightness(1.06); }
+.hs-calls:active .hs-calls__go { transform: translateY(1px); }
+
+/* it slides in when a race is called */
+.hs-calls--new.hs-calls--road { animation: hs-calls-in 0.24s cubic-bezier(.2, .8, .3, 1); }
+.hs-calls--new.hs-calls--garage { animation: hs-calls-down 0.24s cubic-bezier(.2, .8, .3, 1); }
+@keyframes hs-calls-in { from { opacity: 0; transform: translateX(calc(var(--hs-u) * -2)) skewX(-4deg); } }
+@keyframes hs-calls-down { from { opacity: 0; transform: translate(-50%, calc(var(--hs-u) * -1.5)); } }
+@media (prefers-reduced-motion: reduce) {
+  .hs-calls--new.hs-calls--road, .hs-calls--new.hs-calls--garage { animation: hs-calls-fade 0.16s linear; }
+  @keyframes hs-calls-fade { from { opacity: 0; } }
+}
