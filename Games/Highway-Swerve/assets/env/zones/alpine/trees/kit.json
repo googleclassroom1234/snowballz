@@ -1,0 +1,518 @@
+{
+ "units": "metres, foot at the origin, Y up in the GLB",
+ "color0": "R ao, G sway, B leaf (1 card, 0 wood, 0.5 impostor), A phase",
+ "atlas": {
+  "size": [
+   1024,
+   512
+  ],
+  "cell": 256,
+  "cols": 4,
+  "rows": 2,
+  "cells": {
+   "needle": {
+    "cell": 0,
+    "col": 0,
+    "row": 0,
+    "u0": 0.0,
+    "u1": 0.25,
+    "v0_gltf": 0.0,
+    "v1_gltf": 0.5,
+    "v0_blender": 0.5,
+    "v1_blender": 1.0
+   },
+   "snowneedle": {
+    "cell": 1,
+    "col": 1,
+    "row": 0,
+    "u0": 0.25,
+    "u1": 0.5,
+    "v0_gltf": 0.0,
+    "v1_gltf": 0.5,
+    "v0_blender": 0.5,
+    "v1_blender": 1.0
+   },
+   "snowpad": {
+    "cell": 2,
+    "col": 2,
+    "row": 0,
+    "u0": 0.5,
+    "u1": 0.75,
+    "v0_gltf": 0.0,
+    "v1_gltf": 0.5,
+    "v0_blender": 0.5,
+    "v1_blender": 1.0
+   },
+   "heavysnow": {
+    "cell": 3,
+    "col": 3,
+    "row": 0,
+    "u0": 0.75,
+    "u1": 1.0,
+    "v0_gltf": 0.0,
+    "v1_gltf": 0.5,
+    "v0_blender": 0.5,
+    "v1_blender": 1.0
+   },
+   "twig": {
+    "cell": 4,
+    "col": 0,
+    "row": 1,
+    "u0": 0.0,
+    "u1": 0.25,
+    "v0_gltf": 0.5,
+    "v1_gltf": 1.0,
+    "v0_blender": 0.0,
+    "v1_blender": 0.5
+   },
+   "birchtwig": {
+    "cell": 5,
+    "col": 1,
+    "row": 1,
+    "u0": 0.25,
+    "u1": 0.5,
+    "v0_gltf": 0.5,
+    "v1_gltf": 1.0,
+    "v0_blender": 0.0,
+    "v1_blender": 0.5
+   },
+   "bark": {
+    "cell": 6,
+    "col": 2,
+    "row": 1,
+    "u0": 0.5,
+    "u1": 0.75,
+    "v0_gltf": 0.5,
+    "v1_gltf": 1.0,
+    "v0_blender": 0.0,
+    "v1_blender": 0.5
+   },
+   "birchbark": {
+    "cell": 7,
+    "col": 3,
+    "row": 1,
+    "u0": 0.75,
+    "u1": 0.875,
+    "v0_gltf": 0.5,
+    "v1_gltf": 1.0,
+    "v0_blender": 0.0,
+    "v1_blender": 0.5
+   },
+   "larchbark": {
+    "cell": 7,
+    "col": 3,
+    "row": 1,
+    "u0": 0.875,
+    "u1": 1.0,
+    "v0_gltf": 0.5,
+    "v1_gltf": 1.0,
+    "v0_blender": 0.0,
+    "v1_blender": 0.5
+   }
+  }
+ },
+ "impostor_atlas": {
+  "size": [
+   1024,
+   512
+  ]
+ },
+ "assets": {
+  "spruce_a": {
+   "game_cell": 0,
+   "kind": "tree",
+   "height": 20.558,
+   "width": 8.176,
+   "extent": {
+    "top": 22.042,
+    "half_width": 5.404
+   },
+   "cards": 454,
+   "impostor": {
+    "rect_px": [
+     0,
+     0,
+     128,
+     256
+    ],
+    "card_w": 11.578,
+    "card_h": 23.157,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 3380,
+     "verts": 4356
+    },
+    "lod1": {
+     "tris": 314,
+     "verts": 582
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "spruce_b": {
+   "game_cell": 0,
+   "kind": "tree",
+   "height": 15.517,
+   "width": 6.053,
+   "extent": {
+    "top": 17.001,
+    "half_width": 4.027
+   },
+   "cards": 416,
+   "impostor": {
+    "rect_px": [
+     128,
+     0,
+     128,
+     256
+    ],
+    "card_w": 8.884,
+    "card_h": 17.769,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 3042,
+     "verts": 3912
+    },
+    "lod1": {
+     "tris": 304,
+     "verts": 562
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "fir_a": {
+   "game_cell": 1,
+   "kind": "tree",
+   "height": 12.771,
+   "width": 2.616,
+   "extent": {
+    "top": 13.841,
+    "half_width": 2.216
+   },
+   "cards": 339,
+   "impostor": {
+    "rect_px": [
+     256,
+     0,
+     128,
+     256
+    ],
+    "card_w": 7.257,
+    "card_h": 14.514,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1966,
+     "verts": 2610
+    },
+    "lod1": {
+     "tris": 266,
+     "verts": 486
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "fir_b": {
+   "game_cell": 1,
+   "kind": "tree",
+   "height": 10.047,
+   "width": 2.387,
+   "extent": {
+    "top": 10.714,
+    "half_width": 2.065
+   },
+   "cards": 301,
+   "impostor": {
+    "rect_px": [
+     384,
+     0,
+     128,
+     256
+    ],
+    "card_w": 5.646,
+    "card_h": 11.293,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1718,
+     "verts": 2286
+    },
+    "lod1": {
+     "tris": 248,
+     "verts": 450
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "young_a": {
+   "game_cell": 2,
+   "kind": "tree",
+   "height": 2.68,
+   "width": 1.884,
+   "extent": {
+    "top": 2.901,
+    "half_width": 1.375
+   },
+   "cards": 102,
+   "impostor": {
+    "rect_px": [
+     512,
+     0,
+     128,
+     256
+    ],
+    "card_w": 2.945,
+    "card_h": 5.89,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 556,
+     "verts": 738
+    },
+    "lod1": {
+     "tris": 94,
+     "verts": 159
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "young_b": {
+   "game_cell": 2,
+   "kind": "tree",
+   "height": 4.507,
+   "width": 2.608,
+   "extent": {
+    "top": 4.897,
+    "half_width": 2.027
+   },
+   "cards": 150,
+   "impostor": {
+    "rect_px": [
+     640,
+     0,
+     128,
+     256
+    ],
+    "card_w": 4.344,
+    "card_h": 8.687,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1012,
+     "verts": 1290
+    },
+    "lod1": {
+     "tris": 120,
+     "verts": 211
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "larch_a": {
+   "game_cell": 3,
+   "kind": "tree",
+   "height": 16.706,
+   "width": 7.033,
+   "extent": {
+    "top": 17.226,
+    "half_width": 4.434
+   },
+   "cards": 260,
+   "impostor": {
+    "rect_px": [
+     768,
+     0,
+     128,
+     256
+    ],
+    "card_w": 9.498,
+    "card_h": 18.997,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1920,
+     "verts": 2352
+    },
+    "lod1": {
+     "tris": 274,
+     "verts": 432
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "birch_a": {
+   "game_cell": 4,
+   "kind": "tree",
+   "height": 10.076,
+   "width": 4.408,
+   "extent": {
+    "top": 10.514,
+    "half_width": 3.085
+   },
+   "cards": 190,
+   "impostor": {
+    "rect_px": [
+     896,
+     0,
+     128,
+     256
+    ],
+    "card_w": 6.61,
+    "card_h": 13.22,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1484,
+     "verts": 1796
+    },
+    "lod1": {
+     "tris": 248,
+     "verts": 348
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "birch_b": {
+   "game_cell": 4,
+   "kind": "tree",
+   "height": 9.461,
+   "width": 3.907,
+   "extent": {
+    "top": 10.177,
+    "half_width": 2.95
+   },
+   "cards": 160,
+   "impostor": {
+    "rect_px": [
+     0,
+     256,
+     128,
+     256
+    ],
+    "card_w": 6.321,
+    "card_h": 12.642,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 1364,
+     "verts": 1616
+    },
+    "lod1": {
+     "tris": 238,
+     "verts": 328
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "shrub_a": {
+   "game_cell": 5,
+   "kind": "shrub",
+   "height": 1.3,
+   "width": 2.6,
+   "extent": {
+    "top": 1.687,
+    "half_width": 1.593
+   },
+   "cards": 77,
+   "impostor": {
+    "rect_px": [
+     384,
+     256,
+     256,
+     128
+    ],
+    "card_w": 4.068,
+    "card_h": 2.034,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 428,
+     "verts": 590
+    },
+    "lod1": {
+     "tris": 34,
+     "verts": 68
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  },
+  "shrub_b": {
+   "game_cell": 5,
+   "kind": "shrub",
+   "height": 1.0,
+   "width": 2.0,
+   "extent": {
+    "top": 1.407,
+    "half_width": 1.211
+   },
+   "cards": 60,
+   "impostor": {
+    "rect_px": [
+     640,
+     256,
+     256,
+     128
+    ],
+    "card_w": 3.479,
+    "card_h": 1.74,
+    "foot": -0.15
+   },
+   "lods": {
+    "lod0": {
+     "tris": 330,
+     "verts": 452
+    },
+    "lod1": {
+     "tris": 26,
+     "verts": 52
+    },
+    "lod2": {
+     "tris": 4,
+     "verts": 8
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "neon",
+    "name": "Neon FM",
+    "blurb": "Synthwave and darksynth for empty highways after midnight.",
+    "tracks": [
+      { "file": "neon-space-city.mp3", "title": "Space City", "artist": "MintoDog", "seconds": 116.8 },
+      { "file": "neon-synth-wave.mp3", "title": "Synth Wave", "artist": "Alex McCulloch", "seconds": 140 },
+      { "file": "neon-cold-night.mp3", "title": "Cold Night", "artist": "Kim Lightyear", "seconds": 125.5 },
+      { "file": "neon-mist-city.mp3", "title": "Mist City", "artist": "Section7", "seconds": 161 }
+    ]
+  },
+  {
+    "id": "redline",
+    "name": "Redline 165",
+    "blurb": "Drum and bass, eurobeat and rock for flat-out runs.",
+    "tracks": [
+      { "file": "redline-black-diamond.mp3", "title": "Black Diamond", "artist": "Joth", "seconds": 150 },
+      { "file": "redline-hyper-ultra-racing.mp3", "title": "Hyper Ultra-Racing", "artist": "cynicmusic", "seconds": 79.6 },
+      { "file": "redline-fever-stadium.mp3", "title": "Fever Stadium", "artist": "MintoDog", "seconds": 85.7 },
+      { "file": "redline-rock-theme.mp3", "title": "Rock Theme", "artist": "Alexandr Zhelanov", "seconds": 101.5 }
+    ]
+  },
+  {
+    "id": "cruise",
+    "name": "Coast Road",
+    "blurb": "Jazz-funk fusion and easy grooves for cruising in daylight.",
+    "tracks": [
+      { "file": "cruise-midnight-cruiser.mp3", "title": "Midnight Cruiser", "artist": "Zane Little", "seconds": 144.3 },
+      { "file": "cruise-wednesday-night.mp3", "title": "Wednesday Night", "artist": "Zane Little", "seconds": 167 },
+      { "file": "cruise-detour.mp3", "title": "Detour", "artist": "Zane Little", "seconds": 160 },
+      { "file": "cruise-funked-up.mp3", "title": "Funked Up", "artist": "Joth", "seconds": 66.2 }
+    ]
+  }
+]
