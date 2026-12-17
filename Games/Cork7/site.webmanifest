@@ -1,0 +1,10 @@
+
+{
+  "name": "Cork7",
+  "short_name": "Cork7",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "icons": []
+}
