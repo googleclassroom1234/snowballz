@@ -1,0 +1,1 @@
+function e(){try{let e=localStorage.getItem(`whiteout-live-url`);if(e)return e}catch{}return`wss://live.cork7.com`}export{e as t};

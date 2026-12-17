@@ -1,0 +1,1 @@
+var e=`cork7-menu-look`;function t(e){return e===`light`?`light`:`dark`}function n(){try{return t(localStorage.getItem(e))}catch{return`dark`}}function r(t){try{localStorage.setItem(e,t)}catch{}}export{n,r,t};
