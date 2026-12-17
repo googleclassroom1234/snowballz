@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -8,12 +8,13 @@
   <title>Movies — Snowballz</title>
   <meta name="theme-color" content="#0a0b0d">
   <meta name="description" content="Browse movies and TV shows on Snowballz.">
+  <link rel="icon" href="data:,">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/movie-library.css">
+  <link rel="stylesheet" href="./css/movie-library.css">
 
   <style>
     :root {
@@ -144,9 +145,7 @@
       background: #000;
     }
 
-    .movie-player-sidebar {
-      color: var(--text);
-    }
+    .movie-player-sidebar { color: var(--text); }
 
     .movie-player-sidebar select {
       background: var(--surface-2);
@@ -166,12 +165,17 @@
     .page-back:hover { color: var(--text); }
 
     @media(max-width:600px) {
-      .movies-header { flex-wrap: wrap; padding: 16px; }
+      .movies-header {
+        flex-wrap: wrap;
+        padding: 16px;
+      }
+
       .movies-search-wrap {
         order: 3;
         flex: 1 0 100%;
         width: 100%;
       }
+
       .movies-subtitle { padding-inline: 16px; }
       .movies-type-bar { padding-inline: 16px; }
     }
@@ -183,14 +187,14 @@
   <section id="movies" class="visible">
 
     <header class="movies-header">
-      <a class="logo" href="index.html">
+      <a class="logo" href="./index.html">
         <span class="logo-mark">❄</span>
         Snowballz
       </a>
 
       <h1>Movies</h1>
 
-      <a class="page-back" href="index.html">← Back to library</a>
+      <a class="page-back" href="./index.html">← Back to library</a>
 
       <div class="movies-search-wrap">
         <span aria-hidden="true">⌕</span>
@@ -207,10 +211,14 @@
       Browse movies and TV shows.
     </div>
 
-    <nav class="movies-type-bar" aria-label="Media type">
-      <button class="movies-type-btn active" data-type="All">All</button>
-      <button class="movies-type-btn" data-type="Movies">Movies</button>
-      <button class="movies-type-btn" data-type="TV Shows">TV Shows</button>
+    <nav
+      id="moviesTypeBar"
+      class="movies-type-bar"
+      aria-label="Media type"
+    >
+      <button type="button" class="movies-type-btn active" data-type="All">All</button>
+      <button type="button" class="movies-type-btn" data-type="Movies">Movies</button>
+      <button type="button" class="movies-type-btn" data-type="TV Shows">TV Shows</button>
     </nav>
 
     <nav
@@ -235,7 +243,8 @@
     aria-hidden="true"
   >
     <header class="movie-player-bar">
-      <button id="moviePlayerBack" class="movie-player-back">
+
+      <button id="moviePlayerBack" class="movie-player-back" type="button">
         ← Back
       </button>
 
@@ -266,6 +275,7 @@
     </header>
 
     <div class="movie-player-body">
+
       <div
         id="moviePlayerFrame"
         class="movie-player-frame"
@@ -275,31 +285,41 @@
         id="moviePlayerSidebar"
         class="movie-player-sidebar"
       ></aside>
+
     </div>
   </section>
 
-  <!-- Load dependencies in this order -->
-  <script src="movies/movie-library.js"></script>
-  <script src="movies/remote-player.js"></script>
-  <script src="movies/movie-page.js"></script>
+  <!-- Load scripts in dependency order -->
+  <script src="./movies/movie-library.js?v=6"></script>
+  <script src="./movies/remote-player.js?v=6"></script>
+  <script src="./movies/movie-page.js?v=6"></script>
 
+  <!-- Movie type selection -->
   <script>
-    // Movie type filter
-    document.querySelectorAll('.movies-type-btn').forEach(button => {
-      button.addEventListener('click', () => {
-        document.querySelectorAll('.movies-type-btn').forEach(item => {
-          item.classList.remove('active');
+    (() => {
+      const bar = document.getElementById('moviesTypeBar');
+
+      if (!bar) {
+        console.error('[Snowballz Movies] Type navigation missing.');
+        return;
+      }
+
+      bar.addEventListener('click', event => {
+        const button = event.target.closest('[data-type]');
+
+        if (!button || !bar.contains(button)) return;
+
+        bar.querySelectorAll('[data-type]').forEach(item => {
+          item.classList.toggle('active', item === button);
         });
 
-        button.classList.add('active');
-
-        // The movie-page script can listen for this event.
         window.dispatchEvent(new CustomEvent('snowballz:movie-type', {
           detail: { type: button.dataset.type }
         }));
       });
-    });
+    })();
   </script>
 
 </body>
 </html>
+```
