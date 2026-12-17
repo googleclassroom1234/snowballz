@@ -1,1 +1,0 @@
-var e=e=>Math.floor(e/2)+1;function t(e){return e===`race`?`Race`:`High Score`}function n({teamSize:e,teamCount:t=2}){return Array(t).fill(e).join(`v`)}[...[2,3].flatMap(e=>[1,2,3,4].map(t=>({teamSize:t,teamCount:e})))];export{n,e as r,t};
